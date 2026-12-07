@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería Mosaico Interactiva — Álbumes &amp; FLIP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,700;1,400&amp;display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- JSZip para exportar el paquete listo para GitHub Pages (index.html + galeria_config.json + subcarpetas imagenes/) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animación de entrada suave entre vistas (Carpetas <-> Interior de Carpeta) */
+        @keyframes viewEnter {
+            0% {
+                opacity: 0;
+                transform: scale(0.97) translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .animate-view-enter {
+            animation: viewEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Ocultar scrollbar horizontal en selector rápido de carpetas */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Transición suave de fondo del lightbox */
+        .lightbox-backdrop {
+            transition: background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 0.38s ease;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.inset-x-3{left:0.75rem;right:0.75rem}.bottom-5{bottom:1.25rem}.bottom-6{bottom:1.5rem}.left-1{left:0.25rem}.left-1\/2{left:50%}.right-1{right:0.25rem}.right-5{right:1.25rem}.top-0{top:0px}.bottom-0{bottom:0px}.top-3{top:0.75rem}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-10{z-index:10}.mx-auto{margin-left:auto;margin-right:auto}.my-10{margin-top:2.5rem;margin-bottom:2.5rem}.my-3{margin-top:0.75rem;margin-bottom:0.75rem}.-ml-1\.5{margin-left:-0.375rem}.-ml-2{margin-left:-0.5rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}.ml-2{margin-left:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-3{margin-top:0.75rem}.mt-6{margin-top:1.5rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-16{height:4rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-auto{height:auto}.max-h-\[76vh\]{max-height:76vh}.max-h-\[85vh\]{max-height:85vh}.min-h-screen{min-height:100vh}.min-h-\[2\.5rem\]{min-height:2.5rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-24{width:6rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-40{width:10rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-full{width:100%}.w-px{width:1px}.min-w-0{min-width:0px}.max-w-2xl{max-width:42rem}.max-w-7xl{max-width:80rem}.max-w-\[240px\]{max-width:240px}.max-w-\[88vw\]{max-width:88vw}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-0{--tw-translate-y:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-2{--tw-translate-y:0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248 / var(--tw-border-opacity, 1))}.border-indigo-500\/20{border-color:rgb(99 102 241 / 0.2)}.border-indigo-500\/50{border-color:rgb(99 102 241 / 0.5)}.border-indigo-500\/60{border-color:rgb(99 102 241 / 0.6)}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.border-sky-500\/30{border-color:rgb(14 165 233 / 0.3)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-zinc-700{--tw-border-opacity:1;border-color:rgb(63 63 70 / var(--tw-border-opacity, 1))}.border-zinc-700\/40{border-color:rgb(63 63 70 / 0.4)}.border-zinc-700\/50{border-color:rgb(63 63 70 / 0.5)}.border-zinc-700\/60{border-color:rgb(63 63 70 / 0.6)}.border-zinc-700\/70{border-color:rgb(63 63 70 / 0.7)}.border-zinc-700\/80{border-color:rgb(63 63 70 / 0.8)}.border-zinc-800{--tw-border-opacity:1;border-color:rgb(39 39 42 / var(--tw-border-opacity, 1))}.border-zinc-800\/50{border-color:rgb(39 39 42 / 0.5)}.bg-zinc-950{--tw-bg-opacity:1;background-color:rgb(9 9 11 / var(--tw-bg-opacity, 1))}.bg-black\/0{background-color:rgb(0 0 0 / 0)}.bg-black\/35{background-color:rgb(0 0 0 / 0.35)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-current{background-color:currentColor}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-500\/10{background-color:rgb(99 102 241 / 0.1)}.bg-indigo-500\/15{background-color:rgb(99 102 241 / 0.15)}.bg-indigo-500\/20{background-color:rgb(99 102 241 / 0.2)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-600\/30{background-color:rgb(79 70 229 / 0.3)}.bg-indigo-950\/20{background-color:rgb(30 27 75 / 0.2)}.bg-indigo-950\/85{background-color:rgb(30 27 75 / 0.85)}.bg-transparent{background-color:transparent}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-zinc-700{--tw-bg-opacity:1;background-color:rgb(63 63 70 / var(--tw-bg-opacity, 1))}.bg-zinc-800{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.bg-zinc-800\/40{background-color:rgb(39 39 42 / 0.4)}.bg-zinc-800\/70{background-color:rgb(39 39 42 / 0.7)}.bg-zinc-800\/75{background-color:rgb(39 39 42 / 0.75)}.bg-zinc-900{--tw-bg-opacity:1;background-color:rgb(24 24 27 / var(--tw-bg-opacity, 1))}.bg-zinc-900\/30{background-color:rgb(24 24 27 / 0.3)}.bg-zinc-900\/45{background-color:rgb(24 24 27 / 0.45)}.bg-zinc-900\/85{background-color:rgb(24 24 27 / 0.85)}.bg-zinc-900\/95{background-color:rgb(24 24 27 / 0.95)}.bg-zinc-950\/50{background-color:rgb(9 9 11 / 0.5)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-zinc-800\/50{background-color:rgb(39 39 42 / 0.5)}.bg-black\/55{background-color:rgb(0 0 0 / 0.55)}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-gradient-to-t{background-image:linear-gradient(to top, var(--tw-gradient-stops))}.from-black\/85{--tw-gradient-from:rgb(0 0 0 / 0.85) var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 0 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-black\/45{--tw-gradient-to:rgb(0 0 0 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(0 0 0 / 0.45) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.object-contain{object-fit:contain}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-10{padding:2.5rem}.p-12{padding:3rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:0.25rem}.pt-3{padding-top:0.75rem}.pr-2{padding-right:0.5rem}.pt-14{padding-top:3.5rem}.text-center{text-align:center}.font-sans{font-family:Inter, sans-serif}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.text-zinc-100{--tw-text-opacity:1;color:rgb(244 244 245 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/55{color:rgb(255 255 255 / 0.55)}.text-white\/90{color:rgb(255 255 255 / 0.9)}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170 / var(--tw-text-opacity, 1))}.text-white\/75{color:rgb(255 255 255 / 0.75)}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-white\/50::placeholder{color:rgb(255 255 255 / 0.5)}.accent-indigo-500{accent-color:#6366f1}.opacity-0{opacity:0}.opacity-15{opacity:0.15}.opacity-20{opacity:0.2}.opacity-60{opacity:0.6}.opacity-65{opacity:0.65}.opacity-70{opacity:0.7}.opacity-75{opacity:0.75}.opacity-85{opacity:0.85}.opacity-100{opacity:1}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-emerald-600\/20{--tw-shadow-color:rgb(5 150 105 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-600\/20{--tw-shadow-color:rgb(79 70 229 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.drop-shadow-sm{--tw-drop-shadow:drop-shadow(0 1px 1px rgb(0 0 0 / 0.05));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-none{--tw-backdrop-blur: ;-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-700{transition-duration:700ms}.ease-out{transition-timing-function:cubic-bezier(0, 0, 0.2, 1)}.will-change-transform{will-change:transform}.selection\:bg-indigo-500 *::selection{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-indigo-500::selection{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.empty\:hidden:empty{display:none}.hover\:border-indigo-400:hover{--tw-border-opacity:1;border-color:rgb(129 140 248 / var(--tw-border-opacity, 1))}.hover\:border-indigo-500:hover{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.hover\:border-white\/25:hover{border-color:rgb(255 255 255 / 0.25)}.hover\:bg-amber-500\/10:hover{background-color:rgb(245 158 11 / 0.1)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500\/20:hover{background-color:rgb(16 185 129 / 0.2)}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500\/20:hover{background-color:rgb(99 102 241 / 0.2)}.hover\:bg-indigo-600\/90:hover{background-color:rgb(79 70 229 / 0.9)}.hover\:bg-rose-500\/10:hover{background-color:rgb(244 63 94 / 0.1)}.hover\:bg-sky-500\/10:hover{background-color:rgb(14 165 233 / 0.1)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-white\/25:hover{background-color:rgb(255 255 255 / 0.25)}.hover\:bg-zinc-700:hover{--tw-bg-opacity:1;background-color:rgb(63 63 70 / var(--tw-bg-opacity, 1))}.hover\:bg-zinc-800:hover{--tw-bg-opacity:1;background-color:rgb(39 39 42 / var(--tw-bg-opacity, 1))}.hover\:bg-zinc-800\/70:hover{background-color:rgb(39 39 42 / 0.7)}.hover\:bg-zinc-900\/90:hover{background-color:rgb(24 24 27 / 0.9)}.hover\:bg-indigo-600:hover{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-600:hover{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:opacity-100:hover{opacity:1}.hover\:shadow-2xl:hover{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-indigo-400:focus{--tw-border-opacity:1;border-color:rgb(129 140 248 / var(--tw-border-opacity, 1))}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus\:bg-white\/20:focus{background-color:rgb(255 255 255 / 0.2)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500\/50:focus{--tw-ring-color:rgb(99 102 241 / 0.5)}.active\:scale-90:active{--tw-scale-x:.9;--tw-scale-y:.9;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:opacity-100{opacity:1}@media (min-width: 640px){.sm\:left-4{left:1rem}.sm\:right-4{right:1rem}.sm\:mb-9{margin-bottom:2.25rem}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:hidden{display:none}.sm\:w-60{width:15rem}.sm\:max-w-md{max-width:28rem}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-3{gap:0.75rem}.sm\:gap-4{gap:1rem}.sm\:p-14{padding:3.5rem}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-10{padding-top:2.5rem;padding-bottom:2.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:px-8{padding-left:2rem;padding-right:2rem}}@media (min-width: 1280px){.xl\:flex{display:flex}.xl\:hidden{display:none}}</style></head>
+<body class="min-h-screen transition-colors duration-300 font-sans antialiased bg-zinc-950 text-zinc-100" id="app-body">
+
+    <!-- Barra Superior de Control (Visible únicamente en Modo Edición) -->
+    <header id="control-bar" class="sticky top-0 z-30 backdrop-blur-md border-b transition-all duration-300 bg-zinc-900/85 border-zinc-800 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                
+                <!-- Logo / Título editable de la galería -->
+                <div class="flex items-center gap-3">
+                    <button onclick="navigateToFolders()" class="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors" title="Ir a la vista principal de carpetas">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="folder-kanban" aria-hidden="true" class="lucide lucide-folder-kanban w-5 h-5"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2"></path><path d="M8 10v4"></path><path d="M12 10v2"></path><path d="M16 10v6"></path></svg>
+                    </button>
+                    <div>
+                        <input type="text" id="gallery-title" value="Portafolio Visual" oninput="syncShowcaseTitle(this.value)" class="bg-transparent font-semibold text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 rounded-lg px-1.5 py-0.5 -ml-1.5 transition-all w-40 sm:w-60" title="Haz clic para editar el título general">
+                        <p id="header-subtitle" class="text-xs opacity-60">3 carpetas • 10 imágenes</p>
+                    </div>
+                </div>
+
+                <!-- Controles de Personalización en Tiempo Real -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
+                    
+                    <!-- Selector de Tema -->
+                    <div class="flex items-center gap-1 p-1 rounded-xl border transition-colors bg-zinc-800/70 border-zinc-700/70" id="theme-selector-container">
+                        <button onclick="setTheme('dark')" data-theme-btn="dark" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 bg-zinc-700 text-white shadow-sm" title="Modo Oscuro Elegante">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="moon" aria-hidden="true" class="lucide lucide-moon w-3.5 h-3.5"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg>
+                            <span class="hidden md:inline">Oscuro</span>
+                        </button>
+                        <button onclick="setTheme('light')" data-theme-btn="light" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 opacity-70 hover:opacity-100" title="Modo Claro Minimalista">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sun" aria-hidden="true" class="lucide lucide-sun w-3.5 h-3.5"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+                            <span class="hidden md:inline">Claro</span>
+                        </button>
+                        <button onclick="setTheme('art')" data-theme-btn="art" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 opacity-70 hover:opacity-100" title="Galería de Arte / Museo">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="frame" aria-hidden="true" class="lucide lucide-frame w-3.5 h-3.5"><line x1="22" x2="2" y1="6" y2="6"></line><line x1="22" x2="2" y1="18" y2="18"></line><line x1="6" x2="6" y1="2" y2="22"></line><line x1="18" x2="18" y1="2" y2="22"></line></svg>
+                            <span class="hidden md:inline">Museo</span>
+                        </button>
+                    </div>
+
+                    <!-- Estilo de Título de Carpeta (Solo visible en vista carpetas) -->
+                    <button id="caption-style-btn" onclick="toggleFolderCaptionStyle()" class="sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-zinc-700/70 hover:bg-zinc-800/70 text-xs font-medium transition-colors" title="Alternar posición del título en las portadas">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="captions" aria-hidden="true" class="lucide lucide-captions w-3.5 h-3.5 text-indigo-400"><rect width="18" height="14" x="3" y="5" rx="2" ry="2"></rect><path d="M7 15h4m4 0h2M7 11h2m4 0h4"></path></svg>
+                        <span id="caption-style-label">Título superpuesto</span>
+                    </button>
+
+                    <!-- Sliders de Diseño (Columnas, Espaciado, Bordes) -->
+                    <div class="hidden xl:flex items-center gap-3.5 px-3 py-1.5 rounded-xl border bg-zinc-800/40 border-zinc-700/50" id="sliders-panel">
+                        <div class="flex items-center gap-1.5" title="Número de columnas">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="columns" aria-hidden="true" class="lucide lucide-columns w-3.5 h-3.5 opacity-70"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M12 3v18"></path></svg>
+                            <input type="range" id="col-slider" min="2" max="6" value="3" class="w-14 accent-indigo-500 cursor-pointer">
+                            <span id="col-value" class="text-xs font-mono w-3">3</span>
+                        </div>
+                        <div class="h-4 w-px bg-current opacity-15"></div>
+                        <div class="flex items-center gap-1.5" title="Espaciado entre tarjetas">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="move-horizontal" aria-hidden="true" class="lucide lucide-move-horizontal w-3.5 h-3.5 opacity-70"><path d="m18 8 4 4-4 4"></path><path d="M2 12h20"></path><path d="m6 8-4 4 4 4"></path></svg>
+                            <input type="range" id="gap-slider" min="8" max="40" step="4" value="20" class="w-14 accent-indigo-500 cursor-pointer">
+                            <span id="gap-value" class="text-xs font-mono w-7">20px</span>
+                        </div>
+                        <div class="h-4 w-px bg-current opacity-15"></div>
+                        <div class="flex items-center gap-1.5" title="Redondeo de esquinas">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="square" aria-hidden="true" class="lucide lucide-square w-3.5 h-3.5 opacity-70"><rect width="18" height="18" x="3" y="3" rx="2"></rect></svg>
+                            <input type="range" id="radius-slider" min="0" max="28" step="2" value="16" class="w-14 accent-indigo-500 cursor-pointer">
+                            <span id="radius-value" class="text-xs font-mono w-7">16px</span>
+                        </div>
+                    </div>
+
+                    <!-- Botón de Ajustes Móvil/Tablet -->
+                    <button onclick="toggleMobileSettings()" class="xl:hidden p-2 rounded-xl border border-zinc-700/70 hover:bg-zinc-800/70 transition-colors" title="Ajustar columnas y espacios">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sliders-horizontal" aria-hidden="true" class="lucide lucide-sliders-horizontal w-4 h-4"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></svg>
+                    </button>
+
+                    <!-- Botones de Acción Contextual -->
+                    <div class="flex items-center gap-2">
+                        <!-- Botón Nueva Carpeta (en vista carpetas) o Añadir Fotos (en vista interior) -->
+                        <button id="primary-action-btn" onclick="handlePrimaryAction()" class="cursor-pointer px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm transition-all shadow-lg shadow-indigo-600/20 flex items-center gap-1.5 active:scale-95">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="folder-plus" aria-hidden="true" class="lucide lucide-folder-plus w-4 h-4"><path d="M12 10v6"></path><path d="M9 13h6"></path><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+                            <span id="primary-action-text">Nueva carpeta</span>
+                        </button>
+                        <input type="file" id="file-input" multiple="" accept="image/*" class="hidden">
+                        <input type="file" id="cover-file-input" accept="image/*" class="hidden">
+
+                        <!-- Exportar Paquete Completo para GitHub Pages (.zip) -->
+                        <button onclick="exportGitHubPackageZIP()" id="export-zip-btn" class="px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 transition-colors flex items-center gap-1.5 text-xs font-medium" title="Descargar ZIP con index.html, galeria_config.json y subcarpetas imagenes/ para subir a GitHub" disabled=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="loader-2" aria-hidden="true" class="lucide lucide-loader-2 w-4 h-4 animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg><span>Empaquetando...</span></button>
+
+                        <!-- Descargar solo galeria_config.json -->
+                        <button onclick="exportConfigJSONOnly()" class="p-2 rounded-xl border border-zinc-700/70 hover:bg-zinc-800/70 transition-colors flex items-center gap-1 text-xs font-medium" title="Descargar únicamente galeria_config.json">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-json" aria-hidden="true" class="lucide lucide-file-json w-4 h-4 text-sky-400"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"></path><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"></path></svg>
+                        </button>
+
+                        <!-- Guardar en IndexedDB y Volver a Modo Demostración -->
+                        <button onclick="saveAndExitEditMode()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs sm:text-sm transition-all shadow-lg shadow-emerald-600/20 flex items-center gap-1.5 active:scale-95" title="Guardar cambios en el navegador y volver al Modo Demostración">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check" aria-hidden="true" class="lucide lucide-check w-4 h-4"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>Listo</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel desplegable de sliders para pantallas medianas/móviles -->
+            <div id="mobile-settings-panel" class="hidden xl:hidden mt-3 pt-3 border-t border-zinc-700/40 grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs opacity-75 flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="columns" aria-hidden="true" class="lucide lucide-columns w-3.5 h-3.5"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M12 3v18"></path></svg> Columnas</span>
+                    <div class="flex items-center gap-2">
+                        <input type="range" id="col-slider-mobile" min="1" max="5" value="2" class="w-24 accent-indigo-500">
+                        <span id="col-value-mobile" class="text-xs font-mono w-4">3</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs opacity-75 flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="move-horizontal" aria-hidden="true" class="lucide lucide-move-horizontal w-3.5 h-3.5"><path d="m18 8 4 4-4 4"></path><path d="M2 12h20"></path><path d="m6 8-4 4 4 4"></path></svg> Espacio</span>
+                    <div class="flex items-center gap-2">
+                        <input type="range" id="gap-slider-mobile" min="8" max="40" step="4" value="20" class="w-24 accent-indigo-500">
+                        <span id="gap-value-mobile" class="text-xs font-mono w-7">20px</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs opacity-75 flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="square" aria-hidden="true" class="lucide lucide-square w-3.5 h-3.5"><rect width="18" height="18" x="3" y="3" rx="2"></rect></svg> Bordes</span>
+                    <div class="flex items-center gap-2">
+                        <input type="range" id="radius-slider-mobile" min="0" max="28" step="2" value="16" class="w-24 accent-indigo-500">
+                        <span id="radius-value-mobile" class="text-xs font-mono w-7">16px</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 sm:hidden">
+                    <span class="text-xs opacity-75">Título portada</span>
+                    <button onclick="toggleFolderCaptionStyle()" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300">Cambiar estilo</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Disparador discreto en esquina inferior derecha para activar Modo Edición -->
+    <button id="enter-edit-btn" onclick="setEditMode(true)" class="fixed bottom-5 right-5 z-40 items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/45 hover:bg-zinc-900/90 text-white/55 hover:text-white border border-white/10 hover:border-white/25 shadow-lg backdrop-blur-md transition-all duration-300 text-xs font-medium opacity-60 hover:opacity-100 flex" title="Activar Modo Edición (Tecla E)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pencil" aria-hidden="true" class="lucide lucide-pencil w-3 h-3"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg>
+        <span>Editar</span>
+    </button>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        
+        <!-- Encabezado Minimalista de Modo Demostración (Solo título limpio en vista principal) -->
+        <div id="showcase-header" class="mb-7 sm:mb-9 flex items-end justify-between hidden">
+            <div>
+                <h1 id="showcase-gallery-title" class="text-2xl sm:text-3xl font-bold tracking-tight">Portafolio Visual</h1>
+            </div>
+        </div>
+
+        <!-- Sub-barra de Navegación dentro de una Carpeta -->
+        <div id="folder-nav-bar" class="hidden mb-7 flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800/50">
+            <div class="flex items-center gap-3">
+                <button onclick="navigateToFolders()" class="px-3.5 py-2 rounded-xl bg-zinc-800/75 hover:bg-zinc-700 text-zinc-100 border border-zinc-700/60 transition-all flex items-center gap-2 text-sm font-medium active:scale-95" id="back-to-folders-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-left" aria-hidden="true" class="lucide lucide-arrow-left w-4 h-4"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+                    <span>Carpetas</span>
+                </button>
+                <div class="h-5 w-px bg-current opacity-20"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <!-- Título de solo lectura en Modo Demostración -->
+                        <h2 id="active-folder-title-display" class="font-bold text-xl sm:text-2xl tracking-tight hidden">Carpeta</h2>
+                        <!-- Input editable solo en Modo Edición -->
+                        <input type="text" id="active-folder-title-input" onchange="renameActiveFolder(this.value)" class="bg-transparent font-bold text-xl sm:text-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 rounded-lg px-2 py-0.5 -ml-2 transition-all max-w-[240px] sm:max-w-md" title="Haz clic para renombrar esta carpeta">
+                        <span id="active-folder-count" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 font-medium">0 fotos</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selector rápido de otras carpetas -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1" id="quick-folder-pills">
+                <!-- Píldoras generadas por JS -->
+            </div>
+        </div>
+
+        <!-- Barra de Herramientas Contextual (Solo visible en Modo Edición) -->
+        <div id="context-toolbar" class="flex-wrap items-center justify-between gap-3 mb-6 text-xs flex">
+            <div class="flex items-center gap-2 opacity-75">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5 text-indigo-400"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+                <span id="context-tip-text">Haz clic en una portada para abrir la carpeta • Arrastra para reordenar álbumes</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="drop-upload-trigger" onclick="document.getElementById('file-input').click()" class="px-3 py-1.5 rounded-lg border border-zinc-700/80 hover:bg-zinc-800/70 transition-colors flex items-center gap-1.5 font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image-plus" aria-hidden="true" class="lucide lucide-image-plus w-3.5 h-3.5 text-indigo-400"><path d="M16 5h6"></path><path d="M19 2v6"></path><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"></path><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path><circle cx="9" cy="9" r="2"></circle></svg>
+                    <span id="quick-upload-label">Crear álbum desde fotos</span>
+                </button>
+                <button id="clear-samples-btn" onclick="clearSampleData()" class="px-3 py-1.5 rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 transition-colors flex items-center gap-1.5 font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="eraser" aria-hidden="true" class="lucide lucide-eraser w-3.5 h-3.5"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"></path><path d="m5.082 11.09 8.828 8.828"></path></svg>
+                    <span>Limpiar ejemplos</span>
+                </button>
+                <button id="sync-remote-btn" onclick="syncFromRemoteConfig()" class="px-3 py-1.5 rounded-lg border border-sky-500/30 text-sky-400 hover:bg-sky-500/10 transition-colors flex items-center gap-1.5 font-medium" title="Descartar borrador local y recargar desde galeria_config.json">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="refresh-cw" aria-hidden="true" class="lucide lucide-refresh-cw w-3.5 h-3.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+                    <span>Sincronizar JSON</span>
+                </button>
+                <button id="reset-storage-btn" onclick="resetSavedGallery()" class="px-3 py-1.5 rounded-lg border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 transition-colors flex items-center gap-1.5 font-medium" title="Borrar datos guardados localmente en este navegador">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rotate-ccw" aria-hidden="true" class="lucide lucide-rotate-ccw w-3.5 h-3.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                    <span>Restablecer guardado</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenedor Mosaico Dinámico (Renderiza Carpetas o Imágenes de Carpeta) -->
+        <div id="masonry-stage" class="animate-view-enter">
+            <div id="masonry-grid" class="flex items-start w-full transition-all duration-300" style="gap: 20px;"></div>
+        </div>
+
+        <!-- Estado Vacío -->
+        <div id="empty-state" class="hidden my-10 border-2 border-dashed rounded-3xl p-10 sm:p-14 text-center border-zinc-800 bg-zinc-900/30">
+            <div class="max-w-md mx-auto flex flex-col items-center">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-4 border border-indigo-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="folder-open" aria-hidden="true" class="lucide lucide-folder-open w-8 h-8" id="empty-state-icon"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"></path></svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-2" id="empty-state-title">Esta carpeta aún está vacía</h3>
+                <p class="text-sm opacity-65 mb-6" id="empty-state-desc">Activa el Modo Edición para añadir carpetas y fotografías a esta galería.</p>
+                <div id="empty-state-edit-actions" class="flex-wrap items-center justify-center gap-3 flex">
+                    <button onclick="handlePrimaryAction()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors shadow-lg shadow-indigo-600/20 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" aria-hidden="true" class="lucide lucide-plus w-4 h-4"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                        <span id="empty-state-btn-text">Añadir fotos ahora</span>
+                    </button>
+                    <button id="restore-samples-btn" onclick="loadDefaultSampleFolders(); renderCurrentView();" class="px-4 py-2.5 rounded-xl border border-zinc-700 hover:bg-zinc-800 text-sm font-medium transition-colors opacity-85 hover:opacity-100">
+                        Cargar carpetas de ejemplo
+                    </button>
+                </div>
+                <button id="empty-state-showcase-edit-btn" onclick="setEditMode(true)" class="px-4 py-2 rounded-xl border border-zinc-700 hover:bg-zinc-800 text-xs font-medium transition-colors hidden">
+                    Activar Modo Edición
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Overlay Global al Arrastrar Archivos desde el Escritorio (Solo activo en Modo Edición) -->
+    <div id="global-drag-overlay" class="fixed inset-0 z-50 bg-indigo-950/85 backdrop-blur-md hidden items-center justify-center p-6 pointer-events-none">
+        <div class="border-2 border-dashed border-indigo-400 rounded-3xl p-12 text-center bg-zinc-900/95 shadow-2xl max-w-lg w-full">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload-cloud" aria-hidden="true" class="lucide lucide-upload-cloud w-16 h-16 text-indigo-400 mx-auto mb-4 animate-bounce"><path d="M12 13v8"></path><path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"></path><path d="m9 16 3-3 3 3"></path></svg>
+            <h3 class="text-2xl font-bold text-white mb-2" id="drag-overlay-title">¡Suelta tus imágenes aquí!</h3>
+            <p class="text-indigo-200 text-sm" id="drag-overlay-subtitle">Se creará una nueva carpeta automáticamente con estas fotos</p>
+        </div>
+    </div>
+
+    <!-- Modal para Crear Carpeta (Con Portada Independiente + Fotos Internas) -->
+    <div id="folder-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 text-zinc-100 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all" id="folder-modal-card">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="folder-plus" aria-hidden="true" class="lucide lucide-folder-plus w-5 h-5 text-indigo-400"><path d="M12 10v6"></path><path d="M9 13h6"></path><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+                    <span id="folder-modal-heading">Nueva Carpeta</span>
+                </h3>
+                <button onclick="closeFolderModal()" class="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium opacity-75 mb-1.5">Nombre de la carpeta o álbum</label>
+                    <input type="text" id="new-folder-name" placeholder="Ej. Arquitectura, Viaje a Oaxaca, Retratos..." onkeydown="if(event.key==='Enter') confirmCreateFolder()" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 focus:border-indigo-500 focus:outline-none text-sm">
+                </div>
+
+                <!-- Miniatura de Portada Independiente -->
+                <div>
+                    <label class="block text-xs font-medium opacity-75 mb-1.5">Miniatura de portada (independiente de las fotos internas)</label>
+                    <label class="flex items-center justify-between border border-dashed border-indigo-500/50 hover:border-indigo-400 rounded-xl p-3 cursor-pointer transition-colors bg-indigo-950/20">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-5 h-5 text-indigo-400 shrink-0"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+                            <span class="text-xs font-medium truncate" id="modal-cover-label">Elegir imagen exclusiva para la portada (opcional)</span>
+                        </div>
+                        <span class="text-[11px] px-2 py-1 rounded-lg bg-indigo-600/30 text-indigo-300 shrink-0 ml-2">Portada</span>
+                        <input type="file" id="modal-folder-cover" accept="image/*" class="hidden" onchange="updateModalCoverLabel(this.files)">
+                    </label>
+                </div>
+
+                <!-- Fotos del Interior de la Carpeta -->
+                <div>
+                    <label class="block text-xs font-medium opacity-75 mb-1.5">Fotos del interior de la carpeta (opcional)</label>
+                    <label class="flex flex-col items-center justify-center border-2 border-dashed border-zinc-700 hover:border-indigo-500 rounded-xl p-4 cursor-pointer transition-colors bg-zinc-950/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="images" aria-hidden="true" class="lucide lucide-images w-6 h-6 text-zinc-400 mb-1"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"></path><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"></path><circle cx="13" cy="7" r="1" fill="currentColor"></circle><rect x="8" y="2" width="14" height="14" rx="2"></rect></svg>
+                        <span class="text-xs font-medium" id="modal-files-label">Seleccionar imágenes para el interior</span>
+                        <input type="file" id="modal-folder-files" multiple="" accept="image/*" class="hidden" onchange="updateModalFilesLabel(this.files)">
+                    </label>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 mt-6">
+                <button onclick="closeFolderModal()" class="px-4 py-2 rounded-xl border border-zinc-700 hover:bg-zinc-800 text-sm font-medium transition-colors">Cancelar</button>
+                <button onclick="confirmCreateFolder()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors shadow-lg shadow-indigo-600/20">Crear carpeta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Elegir o Cambiar Portada de una Carpeta -->
+    <div id="cover-picker-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 text-zinc-100 rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-5 h-5 text-indigo-400"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+                        <span>Miniatura de portada independiente</span>
+                    </h3>
+                    <p class="text-xs opacity-65 mt-0.5">Sube una imagen exclusiva para la miniatura o elige una de las fotos internas</p>
+                </div>
+                <button onclick="closeCoverPickerModal()" class="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="mb-4">
+                <button onclick="triggerCustomCoverUpload()" class="w-full py-2.5 px-4 rounded-xl border border-dashed border-indigo-500/60 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" aria-hidden="true" class="lucide lucide-upload w-4 h-4"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>
+                    <span>Subir imagen exclusiva desde mi dispositivo (no se añadirá al interior)</span>
+                </button>
+            </div>
+
+            <div id="cover-picker-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 overflow-y-auto pr-1 flex-1">
+                <!-- Miniaturas de las fotos internas de la carpeta -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox FLIP (Vista Ampliada en Pantalla Completa con Transición Shared-Element) -->
+    <div id="lightbox" class="fixed inset-0 z-50 hidden flex-col justify-between p-4 sm:p-6 lightbox-backdrop bg-black/0 backdrop-blur-none">
+        
+        <!-- Barra superior del Lightbox -->
+        <div id="lightbox-top-bar" class="flex items-center justify-between text-white z-20 opacity-0 transition-opacity duration-300">
+            <div class="flex items-center gap-2.5">
+                <span id="lightbox-counter" class="text-xs sm:text-sm font-medium px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10">1 / 1</span>
+                <button id="lightbox-set-cover-btn" onclick="setCurrentLightboxImageAsCover()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-indigo-600/90 text-white text-xs sm:text-sm font-medium backdrop-blur-md border border-white/10 transition-colors items-center gap-1.5 flex" title="Copiar esta imagen como miniatura de portada de la carpeta">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="star" aria-hidden="true" class="lucide lucide-star w-3.5 h-3.5 text-amber-400"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"></path></svg>
+                    <span>Usar como portada</span>
+                </button>
+            </div>
+            <button onclick="closeLightbox()" class="p-2.5 rounded-full bg-white/10 hover:bg-white/25 text-white backdrop-blur-md border border-white/10 transition-colors" title="Cerrar y volver al mosaico (Esc)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Escenario Central de la Imagen (Clic fuera cierra con animación inversa) -->
+        <div id="lightbox-stage" onclick="if(event.target === this) closeLightbox()" class="relative flex-1 flex items-center justify-center my-3 overflow-hidden select-none">
+            <button id="lightbox-prev-btn" onclick="prevImage()" class="opacity-0 transition-opacity duration-300 absolute left-1 sm:left-4 z-20 p-3 rounded-full bg-white/10 hover:bg-white/25 text-white backdrop-blur-md border border-white/10 active:scale-90" title="Anterior (Flecha Izquierda)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-left" aria-hidden="true" class="lucide lucide-chevron-left w-6 h-6"><path d="m15 18-6-6 6-6"></path></svg>
+            </button>
+
+            <!-- Imagen objetivo donde aterriza la animación FLIP -->
+            <img id="lightbox-img" src="" alt="Vista ampliada" class="max-h-[76vh] max-w-[88vw] object-contain rounded-xl shadow-2xl will-change-transform">
+
+            <button id="lightbox-next-btn" onclick="nextImage()" class="opacity-0 transition-opacity duration-300 absolute right-1 sm:right-4 z-20 p-3 rounded-full bg-white/10 hover:bg-white/25 text-white backdrop-blur-md border border-white/10 active:scale-90" title="Siguiente (Flecha Derecha)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-right" aria-hidden="true" class="lucide lucide-chevron-right w-6 h-6"><path d="m9 18 6-6-6-6"></path></svg>
+            </button>
+        </div>
+
+        <!-- Barra inferior: Texto limpio en Modo Demostración / Input editable en Modo Edición -->
+        <div id="lightbox-bottom-bar" class="text-center z-20 max-w-xl mx-auto w-full opacity-0 transition-opacity duration-300 min-h-[2.5rem] flex items-center justify-center">
+            <p id="lightbox-caption-display" class="text-white/90 text-sm sm:text-base font-medium px-4 py-1.5 rounded-full bg-black/35 backdrop-blur-md empty:hidden hidden"></p>
+            <input type="text" id="lightbox-caption-input" placeholder="Añadir título o descripción a esta fotografía..." onchange="updateCurrentCaption(this.value)" class="w-full text-center bg-white/10 hover:bg-white/15 focus:bg-white/20 text-white placeholder-white/50 text-sm sm:text-base px-4 py-2.5 rounded-xl border border-white/15 focus:border-indigo-400 focus:outline-none backdrop-blur-md transition-all">
+        </div>
+    </div>
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-zinc-800 text-white text-sm font-medium shadow-2xl border border-zinc-700 pointer-events-none transition-all duration-300 flex items-center gap-2 opacity-0 translate-y-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-emerald-400"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+        <span id="toast-msg">Paquete ZIP listo para subir a GitHub</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // ESTADO GLOBAL DE LA GALERÍA
+        // =========================================================================
+        let folders = [];
+        let currentView = 'folders'; // 'folders' | 'folder-detail'
+        let activeFolderId = null;
+        let isEditMode = false; // Inicia SIEMPRE en Modo Demostración (Showcase limpio)
+
+        let currentTheme = 'dark'; // 'dark' | 'light' | 'art'
+        let folderCaptionStyle = 'overlay'; // 'overlay' | 'below'
+        let columnCount = window.innerWidth < 640 ? 2 : (window.innerWidth < 1024 ? 3 : 3);
+        let gapSize = 20;
+        let borderRadius = 16;
+
+        let currentLightboxIndex = 0;
+        let isAnimatingLightbox = false;
+        let draggedCardIndex = null;
+        let targetCoverFolderId = null;
+
+        // =========================================================================
+        // PERSISTENCIA EN INDEXEDDB (GUARDADO AUTOMÁTICO AL PULSAR "LISTO")
+        // =========================================================================
+        const IDB_NAME = 'GaleriaMosaicoDB';
+        const IDB_STORE = 'galleryState';
+        const IDB_KEY = 'savedPortfolio';
+
+        function openGalleryDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('IndexedDB no disponible'));
+                    return;
+                }
+                const request = indexedDB.open(IDB_NAME, 1);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                request.onsuccess = (e) => resolve(e.target.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function saveGalleryToIndexedDB() {
+            try {
+                const db = await openGalleryDB();
+                const payload = {
+                    galleryTitle: document.getElementById('gallery-title').value,
+                    folders: folders,
+                    theme: currentTheme,
+                    captionStyle: folderCaptionStyle,
+                    columnCount: columnCount,
+                    gapSize: gapSize,
+                    borderRadius: borderRadius,
+                    updatedAt: Date.now()
+                };
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    const store = tx.objectStore(IDB_STORE);
+                    store.put(payload, IDB_KEY);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = (e) => reject(e.target.error);
+                });
+            } catch (err) {
+                console.warn('No se pudo guardar en IndexedDB:', err);
+                return false;
+            }
+        }
+
+        async function loadGalleryFromIndexedDB() {
+            try {
+                const db = await openGalleryDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const store = tx.objectStore(IDB_STORE);
+                    const req = store.get(IDB_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (err) {
+                return null;
+            }
+        }
+
+        async function clearGalleryIndexedDB() {
+            try {
+                const db = await openGalleryDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    const store = tx.objectStore(IDB_STORE);
+                    store.delete(IDB_KEY);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                });
+            } catch (err) {
+                return false;
+            }
+        }
+
+        async function resetSavedGallery() {
+            await clearGalleryIndexedDB();
+            const remoteData = await fetchRemoteGalleryConfig();
+            if (remoteData && Array.isArray(remoteData.folders)) {
+                applyLoadedData(remoteData);
+            } else {
+                loadDefaultSampleFolders();
+                currentTheme = 'dark';
+                folderCaptionStyle = 'overlay';
+                columnCount = window.innerWidth < 640 ? 2 : 3;
+                gapSize = 20;
+                borderRadius = 16;
+                document.getElementById('gallery-title').value = 'Portafolio Visual';
+                syncShowcaseTitle('Portafolio Visual');
+            }
+            syncSliders();
+            setTheme(currentTheme, false);
+            navigateToFolders();
+            showToast('Borrador local limpiado');
+        }
+
+        // =========================================================================
+        // LECTURA REMOTA DESDE ./galeria_config.json (GITHUB PAGES / SERVIDOR WEB)
+        // =========================================================================
+        async function fetchRemoteGalleryConfig() {
+            // Evitar error CORS en protocolo file:// local si el navegador bloquea fetch relativo
+            if (window.location.protocol === 'file:') {
+                return null;
+            }
+            try {
+                const response = await fetch(`./galeria_config.json?v=${Date.now()}`, {
+                    cache: 'no-store'
+                });
+                if (!response.ok) return null;
+                const data = await response.json();
+                return data;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        async function syncFromRemoteConfig() {
+            const remoteData = await fetchRemoteGalleryConfig();
+            if (!remoteData || !Array.isArray(remoteData.folders)) {
+                showToast('No se encontró galeria_config.json en el servidor');
+                return;
+            }
+            await clearGalleryIndexedDB();
+            applyLoadedData(remoteData);
+            syncSliders();
+            setTheme(currentTheme, false);
+            navigateToFolders();
+            showToast('Sincronizado con galeria_config.json');
+        }
+
+        // =========================================================================
+        // INICIALIZACIÓN (JERARQUÍA: PRELOADED -> galeria_config.json -> IndexedDB -> EJEMPLOS)
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+
+            if (window.__PRELOADED_GALLERY_DATA__) {
+                applyLoadedData(window.__PRELOADED_GALLERY_DATA__);
+            } else {
+                // 1. Intentar cargar el borrador local si el usuario estuvo editando en este dispositivo
+                const savedData = await loadGalleryFromIndexedDB();
+                // 2. Consultar el archivo publicado galeria_config.json en el repositorio/servidor
+                const remoteData = await fetchRemoteGalleryConfig();
+
+                if (remoteData && Array.isArray(remoteData.folders)) {
+                    // Si hay versión publicada y no hay ediciones locales más recientes, usar la publicada
+                    if (savedData && savedData.updatedAt && remoteData.updatedAt && savedData.updatedAt > remoteData.updatedAt) {
+                        applyLoadedData(savedData);
+                    } else {
+                        applyLoadedData(remoteData);
+                    }
+                } else if (savedData && Array.isArray(savedData.folders)) {
+                    applyLoadedData(savedData);
+                } else {
+                    loadDefaultSampleFolders();
+                }
+            }
+
+            syncSliders();
+            setupEventListeners();
+            setTheme(currentTheme, false);
+            applyModeVisibility();
+            renderCurrentView();
+        });
+
+        function applyLoadedData(data) {
+            folders = data.folders || [];
+            currentTheme = data.theme || 'dark';
+            folderCaptionStyle = data.captionStyle || 'overlay';
+            columnCount = data.columnCount || (window.innerWidth < 640 ? 2 : 3);
+            gapSize = data.gapSize || 20;
+            borderRadius = data.borderRadius !== undefined ? data.borderRadius : 16;
+            if (data.galleryTitle) {
+                document.getElementById('gallery-title').value = data.galleryTitle;
+                document.getElementById('showcase-gallery-title').textContent = data.galleryTitle;
+            }
+            const captionLabel = document.getElementById('caption-style-label');
+            if (captionLabel) {
+                captionLabel.textContent = folderCaptionStyle === 'overlay' ? 'Título superpuesto' : 'Título debajo';
+            }
+        }
+
+        function syncShowcaseTitle(val) {
+            document.getElementById('showcase-gallery-title').textContent = val || 'Galería';
+        }
+
+        // =========================================================================
+        // ALTERNAR MODO DEMOSTRACIÓN <-> MODO EDICIÓN (CON GUARDADO AL SALIR)
+        // =========================================================================
+        function setEditMode(enabled) {
+            isEditMode = Boolean(enabled);
+            applyModeVisibility();
+            renderCurrentView(false);
+            if (isEditMode) {
+                showToast('Modo Edición activado');
+            }
+        }
+
+        async function saveAndExitEditMode() {
+            const saved = await saveGalleryToIndexedDB();
+            isEditMode = false;
+            applyModeVisibility();
+            renderCurrentView(false);
+            showToast(saved ? 'Cambios guardados • Modo Demostración' : 'Modo Demostración');
+        }
+
+        function applyModeVisibility() {
+            const header = document.getElementById('control-bar');
+            const enterEditBtn = document.getElementById('enter-edit-btn');
+            const showcaseHeader = document.getElementById('showcase-header');
+            const contextToolbar = document.getElementById('context-toolbar');
+            const folderTitleDisplay = document.getElementById('active-folder-title-display');
+            const folderTitleInput = document.getElementById('active-folder-title-input');
+            const emptyEditActions = document.getElementById('empty-state-edit-actions');
+            const emptyShowcaseEditBtn = document.getElementById('empty-state-showcase-edit-btn');
+            const lightboxCoverBtn = document.getElementById('lightbox-set-cover-btn');
+            const lightboxCaptionDisplay = document.getElementById('lightbox-caption-display');
+            const lightboxCaptionInput = document.getElementById('lightbox-caption-input');
+
+            if (isEditMode) {
+                header.classList.remove('hidden');
+                enterEditBtn.classList.add('hidden');
+                enterEditBtn.classList.remove('flex');
+                showcaseHeader.classList.add('hidden');
+
+                contextToolbar.classList.remove('hidden');
+                contextToolbar.classList.add('flex');
+
+                folderTitleDisplay.classList.add('hidden');
+                folderTitleInput.classList.remove('hidden');
+
+                emptyEditActions.classList.remove('hidden');
+                emptyEditActions.classList.add('flex');
+                emptyShowcaseEditBtn.classList.add('hidden');
+
+                lightboxCoverBtn.classList.remove('hidden');
+                lightboxCoverBtn.classList.add('flex');
+                lightboxCaptionDisplay.classList.add('hidden');
+                lightboxCaptionInput.classList.remove('hidden');
+            } else {
+                header.classList.add('hidden');
+                enterEditBtn.classList.remove('hidden');
+                enterEditBtn.classList.add('flex');
+
+                if (currentView === 'folders') {
+                    showcaseHeader.classList.remove('hidden');
+                } else {
+                    showcaseHeader.classList.add('hidden');
+                }
+
+                contextToolbar.classList.add('hidden');
+                contextToolbar.classList.remove('flex');
+
+                folderTitleDisplay.classList.remove('hidden');
+                folderTitleInput.classList.add('hidden');
+
+                emptyEditActions.classList.add('hidden');
+                emptyEditActions.classList.remove('flex');
+                emptyShowcaseEditBtn.classList.remove('hidden');
+
+                lightboxCoverBtn.classList.add('hidden');
+                lightboxCoverBtn.classList.remove('flex');
+                lightboxCaptionDisplay.classList.remove('hidden');
+                lightboxCaptionInput.classList.add('hidden');
+            }
+        }
+
+        function triggerViewTransitionAnimation() {
+            const stage = document.getElementById('masonry-stage');
+            stage.classList.remove('animate-view-enter');
+            void stage.offsetWidth; // Forzar reflow para reiniciar animación
+            stage.classList.add('animate-view-enter');
+        }
+
+        // =========================================================================
+        // EVENTOS GLOBALES, DRAG & DROP Y TECLADO
+        // =========================================================================
+        function setupEventListeners() {
+            const fileInput = document.getElementById('file-input');
+            const coverFileInput = document.getElementById('cover-file-input');
+            const globalOverlay = document.getElementById('global-drag-overlay');
+
+            // Subida de fotos internas
+            fileInput.addEventListener('change', (e) => {
+                if (!isEditMode) return;
+                handleUploadedFiles(e.target.files);
+                fileInput.value = '';
+            });
+
+            // Subida de miniatura de portada exclusiva (independiente de fotos internas)
+            coverFileInput.addEventListener('change', (e) => {
+                if (!isEditMode) return;
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/') && targetCoverFolderId) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const folder = folders.find(f => f.id === targetCoverFolderId);
+                        if (folder) {
+                            folder.coverSrc = ev.target.result;
+                            closeCoverPickerModal();
+                            renderCurrentView(false);
+                            showToast('Miniatura de portada actualizada');
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+                coverFileInput.value = '';
+            });
+
+            // Drag & Drop externo desde el escritorio (Solo activo en Modo Edición)
+            let dragCounter = 0;
+            window.addEventListener('dragenter', (e) => {
+                if (!isEditMode) return;
+                if (e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
+                    e.preventDefault();
+                    dragCounter++;
+                    const titleEl = document.getElementById('drag-overlay-title');
+                    const subEl = document.getElementById('drag-overlay-subtitle');
+                    if (currentView === 'folder-detail' && activeFolderId) {
+                        const folder = getActiveFolder();
+                        titleEl.textContent = `Añadir a "${folder ? folder.name : 'esta carpeta'}"`;
+                        subEl.textContent = 'Suelta las imágenes para integrarlas al mosaico actual';
+                    } else {
+                        titleEl.textContent = 'Crear nueva carpeta con tus fotos';
+                        subEl.textContent = 'Suelta tus imágenes para generar un álbum';
+                    }
+                    globalOverlay.classList.remove('hidden');
+                    globalOverlay.classList.add('flex');
+                }
+            });
+
+            window.addEventListener('dragleave', (e) => {
+                if (!isEditMode) return;
+                if (e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
+                    dragCounter--;
+                    if (dragCounter <= 0) {
+                        dragCounter = 0;
+                        globalOverlay.classList.add('hidden');
+                        globalOverlay.classList.remove('flex');
+                    }
+                }
+            });
+
+            window.addEventListener('dragover', (e) => {
+                if (!isEditMode) return;
+                if (e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
+                    e.preventDefault();
+                }
+            });
+
+            window.addEventListener('drop', (e) => {
+                if (!isEditMode) return;
+                if (e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
+                    e.preventDefault();
+                    dragCounter = 0;
+                    globalOverlay.classList.add('hidden');
+                    globalOverlay.classList.remove('flex');
+                    handleUploadedFiles(e.dataTransfer.files);
+                }
+            });
+
+            // Sliders en vivo (Escritorio y Móvil)
+            document.getElementById('col-slider').addEventListener('input', e => updateColumns(e.target.value));
+            document.getElementById('col-slider-mobile').addEventListener('input', e => updateColumns(e.target.value));
+            document.getElementById('gap-slider').addEventListener('input', e => updateGap(e.target.value));
+            document.getElementById('gap-slider-mobile').addEventListener('input', e => updateGap(e.target.value));
+            document.getElementById('radius-slider').addEventListener('input', e => updateRadius(e.target.value));
+            document.getElementById('radius-slider-mobile').addEventListener('input', e => updateRadius(e.target.value));
+
+            // Atajos de teclado
+            document.addEventListener('keydown', (e) => {
+                const isTyping = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+                const lightbox = document.getElementById('lightbox');
+
+                if (!lightbox.classList.contains('hidden')) {
+                    if (isTyping) {
+                        if (e.key === 'Escape') document.activeElement.blur();
+                        return;
+                    }
+                    if (e.key === 'Escape') closeLightbox();
+                    if (e.key === 'ArrowRight') nextImage();
+                    if (e.key === 'ArrowLeft') prevImage();
+                    return;
+                }
+
+                if (isTyping) {
+                    if (e.key === 'Escape') document.activeElement.blur();
+                    return;
+                }
+
+                if (e.key === 'e' || e.key === 'E') {
+                    if (isEditMode) {
+                        saveAndExitEditMode();
+                    } else {
+                        setEditMode(true);
+                    }
+                    return;
+                }
+
+                if (e.key === 'Escape') {
+                    if (!document.getElementById('folder-modal').classList.contains('hidden')) {
+                        closeFolderModal();
+                    } else if (!document.getElementById('cover-picker-modal').classList.contains('hidden')) {
+                        closeCoverPickerModal();
+                    } else if (isEditMode) {
+                        saveAndExitEditMode();
+                    } else if (currentView === 'folder-detail') {
+                        navigateToFolders();
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // RENDERIZADO PRINCIPAL (CARPETAS O FOTOS DENTRO DE CARPETA)
+        // =========================================================================
+        function renderCurrentView(animate = false) {
+            if (animate) triggerViewTransitionAnimation();
+
+            const grid = document.getElementById('masonry-grid');
+            const emptyState = document.getElementById('empty-state');
+            const folderNavBar = document.getElementById('folder-nav-bar');
+            const showcaseHeader = document.getElementById('showcase-header');
+            const subtitle = document.getElementById('header-subtitle');
+            const primaryBtnText = document.getElementById('primary-action-text');
+            const primaryBtnIcon = document.querySelector('#primary-action-btn i');
+            const captionStyleBtn = document.getElementById('caption-style-btn');
+            const tipText = document.getElementById('context-tip-text');
+            const quickUploadLabel = document.getElementById('quick-upload-label');
+            const clearSamplesBtn = document.getElementById('clear-samples-btn');
+
+            const totalImages = folders.reduce((acc, f) => acc + f.images.length, 0);
+            subtitle.textContent = `${folders.length} ${folders.length === 1 ? 'carpeta' : 'carpetas'} • ${totalImages} ${totalImages === 1 ? 'imagen' : 'imágenes'}`;
+
+            const hasSamples = folders.some(f => f.isSample);
+            clearSamplesBtn.classList.toggle('hidden', !hasSamples);
+
+            grid.innerHTML = '';
+            grid.style.gap = gapSize + 'px';
+
+            if (currentView === 'folders') {
+                // --- VISTA PRINCIPAL: MOSAICO DE CARPETAS CON PORTADA ÚNICA ---
+                folderNavBar.classList.add('hidden');
+                folderNavBar.classList.remove('flex');
+                if (!isEditMode) {
+                    showcaseHeader.classList.remove('hidden');
+                }
+                captionStyleBtn.classList.remove('hidden');
+                captionStyleBtn.classList.add('sm:flex');
+
+                primaryBtnText.textContent = 'Nueva carpeta';
+                if (primaryBtnIcon) primaryBtnIcon.setAttribute('data-lucide', 'folder-plus');
+                tipText.textContent = 'Haz clic en una portada para abrir la carpeta • Arrastra para reordenar álbumes';
+                quickUploadLabel.textContent = 'Crear álbum desde fotos';
+
+                if (folders.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    document.getElementById('empty-state-title').textContent = 'No hay carpetas en esta galería';
+                    document.getElementById('empty-state-desc').textContent = isEditMode 
+                        ? 'Crea una carpeta nueva con su miniatura de portada o arrastra tus imágenes aquí.'
+                        : 'Activa el Modo Edición para comenzar a agregar carpetas e imágenes.';
+                    document.getElementById('empty-state-btn-text').textContent = 'Crear primera carpeta';
+                    document.getElementById('restore-samples-btn').classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                    const cols = createMasonryColumns(grid);
+                    folders.forEach((folder, idx) => {
+                        const card = createFolderCard(folder, idx);
+                        cols[idx % columnCount].appendChild(card);
+                    });
+                }
+            } else {
+                // --- VISTA INTERIOR: MOSAICO DE IMÁGENES DE LA CARPETA ACTIVA ---
+                const folder = getActiveFolder();
+                if (!folder) {
+                    navigateToFolders();
+                    return;
+                }
+
+                showcaseHeader.classList.add('hidden');
+                folderNavBar.classList.remove('hidden');
+                folderNavBar.classList.add('flex');
+                captionStyleBtn.classList.add('hidden');
+                captionStyleBtn.classList.remove('sm:flex');
+
+                document.getElementById('active-folder-title-display').textContent = folder.name;
+                document.getElementById('active-folder-title-input').value = folder.name;
+                document.getElementById('active-folder-count').textContent = `${folder.images.length} ${folder.images.length === 1 ? 'foto' : 'fotos'}`;
+                renderQuickFolderPills();
+
+                primaryBtnText.textContent = 'Añadir fotos';
+                if (primaryBtnIcon) primaryBtnIcon.setAttribute('data-lucide', 'plus');
+                tipText.textContent = 'Haz clic en cualquier foto para ampliarla a pantalla completa • Arrastra para reordenar';
+                quickUploadLabel.textContent = 'Añadir más fotos';
+
+                if (folder.images.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    document.getElementById('empty-state-title').textContent = `La carpeta "${folder.name}" está vacía`;
+                    document.getElementById('empty-state-desc').textContent = isEditMode
+                        ? 'Sube o arrastra tus fotografías aquí para visualizarlas en el mosaico.'
+                        : 'Activa el Modo Edición para subir imágenes a esta carpeta.';
+                    document.getElementById('empty-state-btn-text').textContent = 'Seleccionar fotos';
+                    document.getElementById('restore-samples-btn').classList.add('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                    const cols = createMasonryColumns(grid);
+                    folder.images.forEach((imgObj, idx) => {
+                        const card = createPhotoCard(imgObj, idx, folder);
+                        cols[idx % columnCount].appendChild(card);
+                    });
+                }
+            }
+
+            lucide.createIcons();
+        }
+
+        function createMasonryColumns(gridContainer) {
+            const cols = [];
+            for (let i = 0; i < columnCount; i++) {
+                const col = document.createElement('div');
+                col.className = 'masonry-col flex-1 flex flex-col min-w-0';
+                col.style.gap = gapSize + 'px';
+                gridContainer.appendChild(col);
+                cols.push(col);
+            }
+            return cols;
+        }
+
+        function renderQuickFolderPills() {
+            const container = document.getElementById('quick-folder-pills');
+            container.innerHTML = '';
+            folders.forEach(f => {
+                const isActive = f.id === activeFolderId;
+                const pill = document.createElement('button');
+                pill.onclick = () => { if (!isActive) openFolder(f.id); };
+                pill.className = `px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                    isActive 
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25' 
+                    : 'bg-zinc-800/60 hover:bg-zinc-700/80 text-zinc-300 border border-zinc-700/50'
+                }`;
+                if (currentTheme === 'light' && !isActive) {
+                    pill.className = 'px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 bg-zinc-200/80 hover:bg-zinc-300/80 text-zinc-700';
+                } else if (currentTheme === 'art' && !isActive) {
+                    pill.className = 'px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 bg-stone-200/80 hover:bg-stone-300/80 text-stone-700 font-sans';
+                }
+                pill.innerHTML = `<span>${escapeHTML(f.name)}</span><span class="opacity-65 text-[10px]">(${f.images.length})</span>`;
+                container.appendChild(pill);
+            });
+        }
+
+        // =========================================================================
+        // TARJETA DE CARPETA (MINIATURA INDEPENDIENTE)
+        // =========================================================================
+        function createFolderCard(folder, index) {
+            const card = document.createElement('div');
+
+            let cardThemeClasses = 'bg-zinc-900 shadow-lg hover:shadow-2xl';
+            if (currentTheme === 'light') {
+                cardThemeClasses = 'bg-white shadow-md hover:shadow-xl border border-zinc-200/80';
+            } else if (currentTheme === 'art') {
+                cardThemeClasses = 'bg-white p-3 sm:p-4 shadow-xl hover:shadow-2xl border border-stone-200';
+            }
+
+            card.className = `mosaic-card group relative overflow-hidden transition-all duration-300 cursor-pointer select-none ${cardThemeClasses}`;
+            card.style.borderRadius = borderRadius + 'px';
+
+            if (isEditMode) {
+                card.draggable = true;
+                setupCardReorderDnD(card, index, folders);
+            }
+
+            card.addEventListener('click', (e) => {
+                if (!e.target.closest('.card-action-btn')) {
+                    openFolder(folder.id);
+                }
+            });
+
+            const imgWrapper = document.createElement('div');
+            imgWrapper.className = 'relative overflow-hidden w-full bg-zinc-800/50';
+            if (currentTheme === 'art') {
+                imgWrapper.style.borderRadius = Math.max(0, borderRadius - 4) + 'px';
+            }
+
+            // La portada usa exclusivamente folder.coverSrc (independiente del array folder.images)
+            const coverSrc = folder.coverSrc || generateEmptyFolderCoverSVG(folder.name);
+            const img = document.createElement('img');
+            img.src = coverSrc;
+            img.alt = folder.name;
+            img.className = 'w-full h-auto block object-cover transition-transform duration-700 ease-out group-hover:scale-105';
+            imgWrapper.appendChild(img);
+
+            if (isEditMode) {
+                const topControls = document.createElement('div');
+                topControls.className = 'absolute top-3 inset-x-3 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10';
+                topControls.innerHTML = `
+                    <span class="px-2.5 py-1 rounded-full bg-black/55 text-white/90 backdrop-blur-md text-[11px] font-medium flex items-center gap-1.5 border border-white/10">
+                        <i data-lucide="grip-vertical" class="w-3 h-3 text-indigo-400"></i>
+                        <span>Álbum</span>
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="openCoverPickerModal('${folder.id}')" class="card-action-btn p-2 rounded-xl bg-black/60 hover:bg-indigo-600 text-white backdrop-blur-md transition-colors border border-white/10" title="Cambiar miniatura de portada">
+                            <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" onclick="deleteFolder('${folder.id}')" class="card-action-btn p-2 rounded-xl bg-black/60 hover:bg-rose-600 text-white backdrop-blur-md transition-colors border border-white/10" title="Eliminar carpeta">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+                imgWrapper.appendChild(topControls);
+            }
+
+            if (folderCaptionStyle === 'overlay' && currentTheme !== 'art') {
+                const gradientOverlay = document.createElement('div');
+                gradientOverlay.className = 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent pt-14 pb-4 px-4 flex items-end justify-between text-white';
+                gradientOverlay.innerHTML = `
+                    <div class="min-w-0 pr-2">
+                        <h3 class="font-semibold text-base sm:text-lg leading-tight truncate drop-shadow-sm">${escapeHTML(folder.name)}</h3>
+                        <p class="text-xs text-white/75 mt-0.5">${folder.images.length} ${folder.images.length === 1 ? 'imagen' : 'imágenes'}</p>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-white/15 group-hover:bg-indigo-600 backdrop-blur-md flex items-center justify-center transition-colors shrink-0 border border-white/15">
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </span>
+                `;
+                imgWrapper.appendChild(gradientOverlay);
+                card.appendChild(imgWrapper);
+            } else {
+                card.appendChild(imgWrapper);
+                const footer = document.createElement('div');
+                footer.className = currentTheme === 'art' 
+                    ? 'pt-3 pb-1 px-1 flex items-center justify-between text-stone-800' 
+                    : 'p-3.5 flex items-center justify-between';
+                footer.innerHTML = `
+                    <div class="min-w-0 pr-2">
+                        <h3 class="${currentTheme === 'art' ? 'font-serif font-bold text-base' : 'font-semibold text-sm sm:text-base'} truncate">${escapeHTML(folder.name)}</h3>
+                        <p class="text-xs opacity-60 mt-0.5 ${currentTheme === 'art' ? 'font-sans' : ''}">${folder.images.length} ${folder.images.length === 1 ? 'imagen' : 'imágenes'}</p>
+                    </div>
+                    <span class="p-1.5 rounded-full opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </span>
+                `;
+                card.appendChild(footer);
+            }
+
+            return card;
+        }
+
+        // =========================================================================
+        // TARJETA DE FOTOGRAFÍA DENTRO DE UNA CARPETA (CON SOPORTE FLIP)
+        // =========================================================================
+        function createPhotoCard(imgObj, index, folder) {
+            const card = document.createElement('div');
+
+            let cardThemeClasses = 'bg-zinc-900 shadow-lg hover:shadow-2xl';
+            if (currentTheme === 'light') {
+                cardThemeClasses = 'bg-white shadow-md hover:shadow-xl border border-zinc-200/80';
+            } else if (currentTheme === 'art') {
+                cardThemeClasses = 'bg-white p-3 sm:p-4 shadow-xl hover:shadow-2xl border border-stone-200';
+            }
+
+            card.className = `mosaic-card group relative overflow-hidden transition-all duration-300 cursor-zoom-in select-none ${cardThemeClasses}`;
+            card.style.borderRadius = borderRadius + 'px';
+
+            if (isEditMode) {
+                card.draggable = true;
+                setupCardReorderDnD(card, index, folder.images);
+            }
+
+            const imgWrapper = document.createElement('div');
+            imgWrapper.className = 'relative overflow-hidden w-full';
+            if (currentTheme === 'art') {
+                imgWrapper.style.borderRadius = Math.max(0, borderRadius - 4) + 'px';
+            }
+
+            const img = document.createElement('img');
+            img.src = imgObj.src;
+            img.alt = imgObj.title || `Foto ${index + 1}`;
+            img.dataset.photoIndex = index;
+            img.className = 'w-full h-auto block object-cover transition-transform duration-500 ease-out group-hover:scale-105';
+            imgWrapper.appendChild(img);
+
+            card.addEventListener('click', (e) => {
+                if (!e.target.closest('.card-action-btn')) {
+                    openLightboxFLIP(index, img);
+                }
+            });
+
+            if (isEditMode) {
+                const isCover = folder.coverSrc === imgObj.src;
+                const overlay = document.createElement('div');
+                overlay.className = 'absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3';
+                overlay.innerHTML = `
+                    <div class="flex items-center justify-between w-full">
+                        <span class="p-1.5 rounded-lg bg-black/45 text-white/85 backdrop-blur-md cursor-grab active:cursor-grabbing" title="Arrastra para reordenar">
+                            <i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="setPhotoAsFolderCover(${index})" class="card-action-btn p-1.5 rounded-lg ${isCover ? 'bg-amber-500 text-white' : 'bg-black/50 hover:bg-amber-500 text-white'} backdrop-blur-md transition-colors" title="${isCover ? 'Esta imagen coincide con la portada' : 'Usar esta foto como portada de carpeta'}">
+                                <i data-lucide="star" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="deletePhotoFromActiveFolder(${index})" class="card-action-btn p-1.5 rounded-lg bg-black/50 hover:bg-rose-600 text-white backdrop-blur-md transition-colors" title="Eliminar foto">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        ${imgObj.title && currentTheme !== 'art' ? `<p class="text-white text-xs sm:text-sm font-medium line-clamp-2 drop-shadow">${escapeHTML(imgObj.title)}</p>` : ''}
+                    </div>
+                `;
+                imgWrapper.appendChild(overlay);
+            } else if (imgObj.title && currentTheme !== 'art') {
+                const captionOverlay = document.createElement('div');
+                captionOverlay.className = 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent pt-8 pb-3 px-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none';
+                captionOverlay.innerHTML = `<p class="text-white text-xs sm:text-sm font-medium line-clamp-2 drop-shadow">${escapeHTML(imgObj.title)}</p>`;
+                imgWrapper.appendChild(captionOverlay);
+            }
+
+            card.appendChild(imgWrapper);
+
+            if (currentTheme === 'art' && imgObj.title) {
+                const plaque = document.createElement('div');
+                plaque.className = 'pt-2.5 pb-0.5 px-1 text-stone-800 font-serif italic text-xs sm:text-sm text-center';
+                plaque.textContent = imgObj.title;
+                card.appendChild(plaque);
+            }
+
+            return card;
+        }
+
+        // =========================================================================
+        // REORDENAMIENTO POR DRAG & DROP INTERNO
+        // =========================================================================
+        function setupCardReorderDnD(card, index, targetArray) {
+            card.addEventListener('dragstart', (e) => {
+                draggedCardIndex = index;
+                setTimeout(() => card.classList.add('opacity-40', 'scale-95'), 0);
+                e.dataTransfer.effectAllowed = 'move';
+            });
+
+            card.addEventListener('dragend', () => {
+                card.classList.remove('opacity-40', 'scale-95');
+                document.querySelectorAll('.mosaic-card').forEach(el => el.classList.remove('ring-2', 'ring-indigo-500'));
+            });
+
+            card.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (draggedCardIndex !== null && draggedCardIndex !== index) {
+                    card.classList.add('ring-2', 'ring-indigo-500');
+                }
+            });
+
+            card.addEventListener('dragleave', () => {
+                card.classList.remove('ring-2', 'ring-indigo-500');
+            });
+
+            card.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                card.classList.remove('ring-2', 'ring-indigo-500');
+                if (draggedCardIndex !== null && draggedCardIndex !== index) {
+                    const [movedItem] = targetArray.splice(draggedCardIndex, 1);
+                    targetArray.splice(index, 0, movedItem);
+                    draggedCardIndex = null;
+                    renderCurrentView(false);
+                }
+            });
+        }
+
+        // =========================================================================
+        // NAVEGACIÓN ENTRE CARPETAS Y GESTIÓN DE ÁLBUMES
+        // =========================================================================
+        function getActiveFolder() {
+            return folders.find(f => f.id === activeFolderId) || null;
+        }
+
+        function openFolder(folderId) {
+            activeFolderId = folderId;
+            currentView = 'folder-detail';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderCurrentView(true);
+        }
+
+        function navigateToFolders() {
+            activeFolderId = null;
+            currentView = 'folders';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderCurrentView(true);
+        }
+
+        function handlePrimaryAction() {
+            if (currentView === 'folders') {
+                openFolderModal();
+            } else {
+                document.getElementById('file-input').click();
+            }
+        }
+
+        function openFolderModal() {
+            const modal = document.getElementById('folder-modal');
+            const nameInput = document.getElementById('new-folder-name');
+            const coverInput = document.getElementById('modal-folder-cover');
+            const filesInput = document.getElementById('modal-folder-files');
+            nameInput.value = '';
+            coverInput.value = '';
+            filesInput.value = '';
+            document.getElementById('modal-cover-label').textContent = 'Elegir imagen exclusiva para la portada (opcional)';
+            document.getElementById('modal-files-label').textContent = 'Seleccionar imágenes para el interior';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => nameInput.focus(), 50);
+        }
+
+        function closeFolderModal() {
+            const modal = document.getElementById('folder-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateModalCoverLabel(files) {
+            const label = document.getElementById('modal-cover-label');
+            if (files && files.length > 0) {
+                label.textContent = `Portada: ${files[0].name}`;
+            } else {
+                label.textContent = 'Elegir imagen exclusiva para la portada (opcional)';
+            }
+        }
+
+        function updateModalFilesLabel(files) {
+            const label = document.getElementById('modal-files-label');
+            if (files && files.length > 0) {
+                label.textContent = `${files.length} ${files.length === 1 ? 'imagen seleccionada' : 'imágenes seleccionadas'}`;
+            } else {
+                label.textContent = 'Seleccionar imágenes para el interior';
+            }
+        }
+
+        function confirmCreateFolder() {
+            const nameInput = document.getElementById('new-folder-name');
+            const coverInput = document.getElementById('modal-folder-cover');
+            const filesInput = document.getElementById('modal-folder-files');
+
+            const folderName = nameInput.value.trim() || `Álbum ${folders.length + 1}`;
+            const coverFile = (coverInput.files && coverInput.files[0] && coverInput.files[0].type.startsWith('image/'))
+                ? coverInput.files[0]
+                : null;
+            const innerFiles = Array.from(filesInput.files || []).filter(f => f.type.startsWith('image/'));
+
+            const newFolder = {
+                id: 'folder_' + Date.now(),
+                name: folderName,
+                coverSrc: null,
+                images: [],
+                isSample: false
+            };
+
+            folders.unshift(newFolder);
+            closeFolderModal();
+
+            const loadCoverPromise = coverFile
+                ? new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.onerror = () => resolve(null);
+                    reader.readAsDataURL(coverFile);
+                })
+                : Promise.resolve(null);
+
+            const loadInnerPromise = innerFiles.length > 0
+                ? new Promise((resolve) => readFilesAsImages(innerFiles, resolve))
+                : Promise.resolve([]);
+
+            Promise.all([loadCoverPromise, loadInnerPromise]).then(([customCoverDataUrl, loadedImages]) => {
+                newFolder.images = loadedImages;
+                // Portada independiente: prioriza la imagen de portada exclusiva; si no hay, toma copia de la 1ra foto interna o SVG generado
+                if (customCoverDataUrl) {
+                    newFolder.coverSrc = customCoverDataUrl;
+                } else if (loadedImages.length > 0) {
+                    newFolder.coverSrc = loadedImages[0].src;
+                } else {
+                    newFolder.coverSrc = generateEmptyFolderCoverSVG(folderName);
+                }
+                renderCurrentView(true);
+                showToast(`Carpeta "${folderName}" creada`);
+            });
+        }
+
+        function deleteFolder(folderId) {
+            const idx = folders.findIndex(f => f.id === folderId);
+            if (idx !== -1) {
+                const name = folders[idx].name;
+                folders.splice(idx, 1);
+                if (activeFolderId === folderId) {
+                    navigateToFolders();
+                } else {
+                    renderCurrentView(false);
+                }
+                showToast(`Carpeta "${name}" eliminada`);
+            }
+        }
+
+        function openCoverPickerModal(folderId) {
+            targetCoverFolderId = folderId;
+            const folder = folders.find(f => f.id === folderId);
+            if (!folder) return;
+
+            const grid = document.getElementById('cover-picker-grid');
+            grid.innerHTML = '';
+
+            if (folder.images.length === 0) {
+                grid.innerHTML = `<p class="col-span-full text-center text-xs opacity-60 py-6">Esta carpeta aún no tiene fotos internas. Puedes subir una imagen exclusiva arriba para su portada.</p>`;
+            } else {
+                folder.images.forEach(imgObj => {
+                    const isCurrent = folder.coverSrc === imgObj.src;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.onclick = () => {
+                        folder.coverSrc = imgObj.src;
+                        closeCoverPickerModal();
+                        renderCurrentView(false);
+                        showToast('Portada actualizada');
+                    };
+                    btn.className = `relative aspect-square rounded-xl overflow-hidden border-2 transition-all group ${isCurrent ? 'border-indigo-500 ring-2 ring-indigo-500/40' : 'border-transparent hover:border-white/40'}`;
+                    btn.innerHTML = `
+                        <img src="${imgObj.src}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                        ${isCurrent ? '<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">Actual</span>' : ''}
+                    `;
+                    grid.appendChild(btn);
+                });
+            }
+
+            const modal = document.getElementById('cover-picker-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCoverPickerModal() {
+            const modal = document.getElementById('cover-picker-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            targetCoverFolderId = null;
+        }
+
+        function triggerCustomCoverUpload() {
+            document.getElementById('cover-file-input').click();
+        }
+
+        function setPhotoAsFolderCover(photoIndex) {
+            const folder = getActiveFolder();
+            if (!folder || !folder.images[photoIndex]) return;
+            folder.coverSrc = folder.images[photoIndex].src;
+            renderCurrentView(false);
+            showToast('Foto establecida como portada de la carpeta');
+        }
+
+        function deletePhotoFromActiveFolder(photoIndex) {
+            const folder = getActiveFolder();
+            if (!folder || !folder.images[photoIndex]) return;
+            folder.images.splice(photoIndex, 1);
+            // NOTA: folder.coverSrc permanece intacta e independiente al eliminar fotos del interior
+            renderCurrentView(false);
+            showToast('Imagen eliminada del interior');
+        }
+
+        // =========================================================================
+        // CARGA DE ARCHIVOS DE IMAGEN (LOCAL FILE READER)
+        // =========================================================================
+        function handleUploadedFiles(fileList) {
+            const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+            if (files.length === 0) return;
+
+            readFilesAsImages(files, (loadedImages) => {
+                if (currentView === 'folder-detail' && activeFolderId) {
+                    const folder = getActiveFolder();
+                    if (folder) {
+                        folder.images.push(...loadedImages);
+                        // Si la carpeta no tenía portada aún, asignamos una inicial; si ya tenía una independiente, se respeta
+                        if (!folder.coverSrc) {
+                            folder.coverSrc = loadedImages[0].src;
+                        }
+                        renderCurrentView(false);
+                        showToast(`${loadedImages.length} ${loadedImages.length === 1 ? 'foto añadida' : 'fotos añadidas'} a "${folder.name}"`);
+                    }
+                } else {
+                    const folderName = `Álbum ${folders.length + 1}`;
+                    const newFolder = {
+                        id: 'folder_' + Date.now(),
+                        name: folderName,
+                        coverSrc: loadedImages[0].src,
+                        images: loadedImages,
+                        isSample: false
+                    };
+                    folders.unshift(newFolder);
+                    renderCurrentView(true);
+                    showToast(`Nuevo álbum "${folderName}" creado con ${loadedImages.length} fotos`);
+                }
+            });
+        }
+
+        function readFilesAsImages(files, callback) {
+            const results = [];
+            let completed = 0;
+            files.forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const cleanTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+                    results[idx] = {
+                        id: 'img_' + Date.now() + '_' + idx,
+                        src: e.target.result,
+                        title: cleanTitle
+                    };
+                    completed++;
+                    if (completed === files.length) {
+                        callback(results.filter(Boolean));
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // =========================================================================
+        // LIGHTBOX CON ANIMACIÓN FLIP (SHARED-ELEMENT TRANSITION A PRIMER PLANO)
+        // =========================================================================
+        function openLightboxFLIP(index, sourceImgEl) {
+            const folder = getActiveFolder();
+            if (!folder || !folder.images[index] || isAnimatingLightbox) return;
+
+            currentLightboxIndex = index;
+            isAnimatingLightbox = true;
+
+            const lightbox = document.getElementById('lightbox');
+            const targetImg = document.getElementById('lightbox-img');
+            const topBar = document.getElementById('lightbox-top-bar');
+            const bottomBar = document.getElementById('lightbox-bottom-bar');
+            const prevBtn = document.getElementById('lightbox-prev-btn');
+            const nextBtn = document.getElementById('lightbox-next-btn');
+
+            updateLightboxContent();
+
+            // 1. FIRST: Medir posición exacta de la imagen miniatura en el mosaico
+            const firstRect = sourceImgEl ? sourceImgEl.getBoundingClientRect() : null;
+
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+
+            targetImg.style.transition = 'none';
+            targetImg.style.transform = 'none';
+            targetImg.style.opacity = '1';
+
+            // 2. LAST: Medir posición final centrada en pantalla completa
+            const lastRect = targetImg.getBoundingClientRect();
+
+            if (firstRect && lastRect.width > 0 && lastRect.height > 0) {
+                // 3. INVERT: Calcular desplazamiento y escala para coincidir con la tarjeta origen
+                const scaleX = firstRect.width / lastRect.width;
+                const scaleY = firstRect.height / lastRect.height;
+                const translateX = (firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2);
+                const translateY = (firstRect.top + firstRect.height / 2) - (lastRect.top + lastRect.height / 2);
+
+                targetImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`;
+                targetImg.style.borderRadius = `${borderRadius / Math.min(scaleX, scaleY)}px`;
+            } else {
+                targetImg.style.transform = 'scale(0.88)';
+                targetImg.style.opacity = '0';
+            }
+
+            void targetImg.offsetWidth;
+
+            // 4. PLAY: Animar hacia el primer plano en pantalla completa
+            lightbox.classList.remove('bg-black/0', 'backdrop-blur-none');
+            lightbox.classList.add('bg-black/92', 'backdrop-blur-xl');
+
+            targetImg.style.transition = 'transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.44s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease';
+            targetImg.style.transform = 'translate(0px, 0px) scale(1, 1)';
+            targetImg.style.borderRadius = '12px';
+            targetImg.style.opacity = '1';
+
+            setTimeout(() => {
+                topBar.classList.remove('opacity-0');
+                bottomBar.classList.remove('opacity-0');
+                if (folder.images.length > 1) {
+                    prevBtn.classList.remove('opacity-0');
+                    nextBtn.classList.remove('opacity-0');
+                }
+                isAnimatingLightbox = false;
+            }, 220);
+        }
+
+        function closeLightbox() {
+            if (isAnimatingLightbox) return;
+            isAnimatingLightbox = true;
+
+            const lightbox = document.getElementById('lightbox');
+            const targetImg = document.getElementById('lightbox-img');
+            const topBar = document.getElementById('lightbox-top-bar');
+            const bottomBar = document.getElementById('lightbox-bottom-bar');
+            const prevBtn = document.getElementById('lightbox-prev-btn');
+            const nextBtn = document.getElementById('lightbox-next-btn');
+
+            topBar.classList.add('opacity-0');
+            bottomBar.classList.add('opacity-0');
+            prevBtn.classList.add('opacity-0');
+            nextBtn.classList.add('opacity-0');
+
+            const originImg = document.querySelector(`#masonry-grid img[data-photo-index="${currentLightboxIndex}"]`);
+            const destRect = originImg ? originImg.getBoundingClientRect() : null;
+            const currentRect = targetImg.getBoundingClientRect();
+
+            lightbox.classList.remove('bg-black/92', 'backdrop-blur-xl');
+            lightbox.classList.add('bg-black/0', 'backdrop-blur-none');
+
+            if (destRect && destRect.width > 0 && currentRect.width > 0) {
+                const scaleX = destRect.width / currentRect.width;
+                const scaleY = destRect.height / currentRect.height;
+                const translateX = (destRect.left + destRect.width / 2) - (currentRect.left + currentRect.width / 2);
+                const translateY = (destRect.top + destRect.height / 2) - (currentRect.top + currentRect.height / 2);
+
+                targetImg.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.36s ease, opacity 0.32s ease';
+                targetImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`;
+                targetImg.style.borderRadius = `${borderRadius / Math.min(scaleX, scaleY)}px`;
+            } else {
+                targetImg.style.transition = 'transform 0.28s ease, opacity 0.28s ease';
+                targetImg.style.transform = 'scale(0.9)';
+                targetImg.style.opacity = '0';
+            }
+
+            setTimeout(() => {
+                lightbox.classList.add('hidden');
+                lightbox.classList.remove('flex');
+                targetImg.style.transition = 'none';
+                targetImg.style.transform = 'none';
+                document.body.style.overflow = '';
+                isAnimatingLightbox = false;
+            }, 350);
+        }
+
+        function nextImage() {
+            const folder = getActiveFolder();
+            if (!folder || folder.images.length <= 1) return;
+            currentLightboxIndex = (currentLightboxIndex + 1) % folder.images.length;
+            updateLightboxContent();
+        }
+
+        function prevImage() {
+            const folder = getActiveFolder();
+            if (!folder || folder.images.length <= 1) return;
+            currentLightboxIndex = (currentLightboxIndex - 1 + folder.images.length) % folder.images.length;
+            updateLightboxContent();
+        }
+
+        function updateCurrentCaption(newTitle) {
+            const folder = getActiveFolder();
+            if (!folder || !folder.images[currentLightboxIndex]) return;
+            folder.images[currentLightboxIndex].title = newTitle.trim();
+            document.getElementById('lightbox-caption-display').textContent = newTitle.trim();
+            renderCurrentView(false);
+            showToast('Descripción actualizada');
+        }
+
+        function setCurrentLightboxImageAsCover() {
+            setPhotoAsFolderCover(currentLightboxIndex);
+        }
+
+        function updateLightboxContent() {
+            const folder = getActiveFolder();
+            if (!folder) return;
+            const item = folder.images[currentLightboxIndex];
+            if (!item) return;
+            document.getElementById('lightbox-img').src = item.src;
+            document.getElementById('lightbox-counter').textContent = `${currentLightboxIndex + 1} / ${folder.images.length}`;
+            document.getElementById('lightbox-caption-input').value = item.title || '';
+            document.getElementById('lightbox-caption-display').textContent = item.title || '';
+        }
+
+        // =========================================================================
+        // CONTROLES DE DISEÑO (COLUMNAS, ESPACIADO, BORDES, TEMA)
+        // =========================================================================
+        function syncSliders() {
+            ['col-slider', 'col-slider-mobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = columnCount;
+            });
+            document.getElementById('col-value').textContent = columnCount;
+            document.getElementById('col-value-mobile').textContent = columnCount;
+
+            ['gap-slider', 'gap-slider-mobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = gapSize;
+            });
+            document.getElementById('gap-value').textContent = gapSize + 'px';
+            document.getElementById('gap-value-mobile').textContent = gapSize + 'px';
+
+            ['radius-slider', 'radius-slider-mobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = borderRadius;
+            });
+            document.getElementById('radius-value').textContent = borderRadius + 'px';
+            document.getElementById('radius-value-mobile').textContent = borderRadius + 'px';
+        }
+
+        function updateColumns(val) {
+            columnCount = parseInt(val, 10);
+            syncSliders();
+            renderCurrentView(false);
+        }
+
+        function updateGap(val) {
+            gapSize = parseInt(val, 10);
+            syncSliders();
+            renderCurrentView(false);
+        }
+
+        function updateRadius(val) {
+            borderRadius = parseInt(val, 10);
+            syncSliders();
+            renderCurrentView(false);
+        }
+
+        function toggleFolderCaptionStyle() {
+            folderCaptionStyle = folderCaptionStyle === 'overlay' ? 'below' : 'overlay';
+            document.getElementById('caption-style-label').textContent =
+                folderCaptionStyle === 'overlay' ? 'Título superpuesto' : 'Título debajo';
+            renderCurrentView(false);
+        }
+
+        function renameActiveFolder(newName) {
+            const folder = getActiveFolder();
+            const trimmed = newName.trim();
+            if (folder && trimmed) {
+                folder.name = trimmed;
+                document.getElementById('active-folder-title-display').textContent = trimmed;
+                renderQuickFolderPills();
+                showToast('Nombre de carpeta actualizado');
+            }
+        }
+
+        function setTheme(theme, rerender = true) {
+            currentTheme = theme;
+            const body = document.getElementById('app-body');
+            const header = document.getElementById('control-bar');
+            const themeContainer = document.getElementById('theme-selector-container');
+            const slidersPanel = document.getElementById('sliders-panel');
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('bg-zinc-700', 'bg-white', 'bg-stone-800', 'text-white', 'text-zinc-900', 'shadow-sm');
+                btn.classList.add('opacity-70');
+            });
+
+            const activeBtn = document.querySelector(`[data-theme-btn="${theme}"]`);
+            if (activeBtn) activeBtn.classList.remove('opacity-70');
+
+            if (theme === 'dark') {
+                body.className = 'min-h-screen transition-colors duration-300 font-sans antialiased bg-zinc-950 text-zinc-100';
+                header.className = 'sticky top-0 z-30 backdrop-blur-md border-b transition-all duration-300 bg-zinc-900/85 border-zinc-800';
+                themeContainer.className = 'flex items-center gap-1 p-1 rounded-xl border transition-colors bg-zinc-800/70 border-zinc-700/70';
+                slidersPanel.className = 'hidden xl:flex items-center gap-3.5 px-3 py-1.5 rounded-xl border bg-zinc-800/40 border-zinc-700/50';
+                if (activeBtn) activeBtn.classList.add('bg-zinc-700', 'text-white', 'shadow-sm');
+            } else if (theme === 'light') {
+                body.className = 'min-h-screen transition-colors duration-300 font-sans antialiased bg-zinc-50 text-zinc-900';
+                header.className = 'sticky top-0 z-30 backdrop-blur-md border-b transition-all duration-300 bg-white/85 border-zinc-200';
+                themeContainer.className = 'flex items-center gap-1 p-1 rounded-xl border transition-colors bg-zinc-100 border-zinc-200';
+                slidersPanel.className = 'hidden xl:flex items-center gap-3.5 px-3 py-1.5 rounded-xl border bg-zinc-100/70 border-zinc-200';
+                if (activeBtn) activeBtn.classList.add('bg-white', 'text-zinc-900', 'shadow-sm');
+            } else if (theme === 'art') {
+                body.className = 'min-h-screen transition-colors duration-300 font-serif antialiased bg-stone-100 text-stone-900';
+                header.className = 'sticky top-0 z-30 backdrop-blur-md border-b transition-all duration-300 bg-stone-100/90 border-stone-200 font-sans';
+                themeContainer.className = 'flex items-center gap-1 p-1 rounded-xl border transition-colors bg-stone-200/70 border-stone-300';
+                slidersPanel.className = 'hidden xl:flex items-center gap-3.5 px-3 py-1.5 rounded-xl border bg-stone-200/50 border-stone-300';
+                if (activeBtn) activeBtn.classList.add('bg-stone-800', 'text-white', 'shadow-sm');
+            }
+
+            if (!isEditMode) header.classList.add('hidden');
+            if (rerender) renderCurrentView(false);
+        }
+
+        function toggleMobileSettings() {
+            document.getElementById('mobile-settings-panel').classList.toggle('hidden');
+        }
+
+        // =========================================================================
+        // EXPORTAR PAQUETE LISTO PARA GITHUB PAGES (ZIP + galeria_config.json + imagenes/)
+        // =========================================================================
+        function slugifyFolderName(str, fallbackIndex) {
+            const clean = String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            return clean || `carpeta-${fallbackIndex + 1}`;
+        }
+
+        function parseDataUrlToBinary(dataUrl) {
+            const match = /^data:([^;]+);base64,(.+)$/.exec(dataUrl);
+            if (!match) return null;
+            const mime = match[1];
+            const base64 = match[2];
+            const extMap = {
+                'image/jpeg': 'jpg',
+                'image/jpg': 'jpg',
+                'image/png': 'png',
+                'image/webp': 'webp',
+                'image/gif': 'gif',
+                'image/svg+xml': 'svg',
+                'image/avif': 'avif'
+            };
+            const ext = extMap[mime] || 'png';
+            return { mime, base64, ext };
+        }
+
+        async function resolveImageForPackage(src, targetPathWithoutExt, zipImagesFolder) {
+            if (!src) return null;
+
+            // Caso 1: Imagen nueva subida por el usuario en formato Base64 DataURL -> convertir a archivo físico
+            if (src.startsWith('data:')) {
+                const parsed = parseDataUrlToBinary(src);
+                if (parsed) {
+                    const finalRelPath = `${targetPathWithoutExt}.${parsed.ext}`;
+                    if (zipImagesFolder) {
+                        zipImagesFolder.file(finalRelPath, parsed.base64, { base64: true });
+                    }
+                    return `imagenes/${finalRelPath}`;
+                }
+            }
+
+            // Caso 2: Imagen que ya viene de una ruta relativa del repositorio (ej. 'imagenes/viaje/foto_1.jpg')
+            if (!src.startsWith('http://') && !src.startsWith('https://') && !src.startsWith('blob:')) {
+                if (zipImagesFolder) {
+                    try {
+                        const resp = await fetch(src);
+                        if (resp.ok) {
+                            const blob = await resp.blob();
+                            const cleanSubPath = src.replace(/^\.?\/*imagenes\//i, '');
+                            zipImagesFolder.file(cleanSubPath, blob);
+                            return `imagenes/${cleanSubPath}`;
+                        }
+                    } catch (e) {
+                        // Si no se puede descargar en local, conservar la ruta relativa original
+                    }
+                }
+                return src;
+            }
+
+            return src;
+        }
+
+        async function buildGitHubPackageData(zipInstance = null) {
+            const imagesFolder = zipInstance ? zipInstance.folder('imagenes') : null;
+            const usedSlugs = new Set();
+            const exportedFolders = [];
+
+            for (let fIdx = 0; fIdx < folders.length; fIdx++) {
+                const folder = folders[fIdx];
+                let baseSlug = slugifyFolderName(folder.name, fIdx);
+                let uniqueSlug = baseSlug;
+                let counter = 2;
+                while (usedSlugs.has(uniqueSlug)) {
+                    uniqueSlug = `${baseSlug}-${counter++}`;
+                }
+                usedSlugs.add(uniqueSlug);
+
+                // 1. Exportar miniatura de portada independiente en imagenes/<carpeta>/portada.<ext>
+                const exportedCoverPath = await resolveImageForPackage(
+                    folder.coverSrc,
+                    `${uniqueSlug}/portada`,
+                    imagesFolder
+                );
+
+                // 2. Exportar fotos internas en imagenes/<carpeta>/foto_1.<ext>, foto_2.<ext>...
+                const exportedImages = [];
+                for (let iIdx = 0; iIdx < folder.images.length; iIdx++) {
+                    const imgObj = folder.images[iIdx];
+                    const exportedImgPath = await resolveImageForPackage(
+                        imgObj.src,
+                        `${uniqueSlug}/foto_${iIdx + 1}`,
+                        imagesFolder
+                    );
+                    exportedImages.push({
+                        id: imgObj.id || `img_${fIdx + 1}_${iIdx + 1}`,
+                        src: exportedImgPath,
+                        title: imgObj.title || ''
+                    });
+                }
+
+                exportedFolders.push({
+                    id: folder.id,
+                    name: folder.name,
+                    coverSrc: exportedCoverPath,
+                    images: exportedImages
+                });
+            }
+
+            return {
+                galleryTitle: document.getElementById('gallery-title').value || 'Portafolio Visual',
+                theme: currentTheme,
+                captionStyle: folderCaptionStyle,
+                columnCount: columnCount,
+                gapSize: gapSize,
+                borderRadius: borderRadius,
+                updatedAt: Date.now(),
+                folders: exportedFolders
+            };
+        }
+
+        async function exportGitHubPackageZIP() {
+            if (typeof JSZip === 'undefined') {
+                showToast('Error: librería JSZip no disponible');
+                return;
+            }
+
+            const btn = document.getElementById('export-zip-btn');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Empaquetando...</span>`;
+            lucide.createIcons();
+
+            try {
+                const zip = new JSZip();
+                const configPayload = await buildGitHubPackageData(zip);
+
+                // 1. Guardar galeria_config.json en la raíz del paquete
+                zip.file('galeria_config.json', JSON.stringify(configPayload, null, 2));
+
+                // 2. Clonar el documento HTML limpio (Modo Demostración por defecto) como index.html
+                const docClone = document.documentElement.cloneNode(true);
+                const clonedGrid = docClone.querySelector('#masonry-grid');
+                if (clonedGrid) clonedGrid.innerHTML = '';
+
+                const clonedControlBar = docClone.querySelector('#control-bar');
+                if (clonedControlBar) clonedControlBar.classList.add('hidden');
+                const clonedEditBtn = docClone.querySelector('#enter-edit-btn');
+                if (clonedEditBtn) {
+                    clonedEditBtn.classList.remove('hidden');
+                    clonedEditBtn.classList.add('flex');
+                }
+
+                const cleanIndexHTML = '<!DOCTYPE html>\n' + docClone.outerHTML;
+                zip.file('index.html', cleanIndexHTML);
+
+                // 3. Generar y descargar archivo .zip
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                const url = URL.createObjectURL(zipBlob);
+                const a = document.createElement('a');
+                const safeZipName = slugifyFolderName(configPayload.galleryTitle, 0) + '_github.zip';
+                a.href = url;
+                a.download = safeZipName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast('Paquete ZIP listo para subir a GitHub');
+            } catch (err) {
+                console.error('Error al generar paquete ZIP:', err);
+                showToast('Error al generar el paquete ZIP');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                lucide.createIcons();
+            }
+        }
+
+        async function exportConfigJSONOnly() {
+            try {
+                const configPayload = await buildGitHubPackageData(null);
+                const blob = new Blob([JSON.stringify(configPayload, null, 2)], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'galeria_config.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('galeria_config.json descargado');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al descargar galeria_config.json');
+            }
+        }
+
+        // =========================================================================
+        // CARPETAS DE EJEMPLO Y UTILIDADES
+        // =========================================================================
+        function clearSampleData() {
+            folders = folders.filter(f => !f.isSample);
+            if (currentView === 'folder-detail' && !getActiveFolder()) {
+                navigateToFolders();
+            } else {
+                renderCurrentView(false);
+            }
+            showToast('Carpetas de ejemplo eliminadas');
+        }
+
+        function loadDefaultSampleFolders() {
+            const makeArtSVG = (w, h, c1, c2, shapeType) => {
+                let decor = '';
+                if (shapeType === 'arch') {
+                    decor = `<path d="M ${w*0.2} ${h} L ${w*0.2} ${h*0.42} A ${w*0.3} ${w*0.3} 0 0 1 ${w*0.8} ${h*0.42} L ${w*0.8} ${h} Z" fill="rgba(255,255,255,0.16)"/>
+                             <circle cx="${w*0.5}" cy="${h*0.34}" r="${w*0.14}" fill="rgba(255,255,255,0.22)"/>`;
+                } else if (shapeType === 'waves') {
+                    decor = `<circle cx="${w*0.75}" cy="${h*0.25}" r="${Math.min(w,h)*0.24}" fill="rgba(255,255,255,0.18)"/>
+                             <path d="M 0 ${h*0.65} Q ${w*0.35} ${h*0.48} ${w*0.7} ${h*0.68} T ${w} ${h*0.6} L ${w} ${h} L 0 ${h} Z" fill="rgba(0,0,0,0.22)"/>`;
+                } else {
+                    decor = `<rect x="${w*0.15}" y="${h*0.18}" width="${w*0.45}" height="${h*0.45}" rx="24" fill="rgba(255,255,255,0.15)"/>
+                             <circle cx="${w*0.68}" cy="${h*0.68}" r="${Math.min(w,h)*0.26}" fill="rgba(0,0,0,0.2)"/>`;
+                }
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+                    <defs>
+                        <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${c1}"/>
+                            <stop offset="100%" stop-color="${c2}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#grad)"/>
+                    ${decor}
+                </svg>`;
+                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            };
+
+            const f1Imgs = [
+                { id: 's1_1', src: makeArtSVG(600, 820, '#312e81', '#db2777', 'arch'), title: 'Pabellón del Alba' },
+                { id: 's1_2', src: makeArtSVG(800, 560, '#1e3a8a', '#06b6d4', 'geo'), title: 'Luz Zenital' },
+                { id: 's1_3', src: makeArtSVG(600, 740, '#4c1d95', '#f59e0b', 'arch'), title: 'Arco Monolítico' },
+                { id: 's1_4', src: makeArtSVG(700, 700, '#0f172a', '#6366f1', 'geo'), title: 'Geometría Silenciosa' }
+            ];
+
+            const f2Imgs = [
+                { id: 's2_1', src: makeArtSVG(600, 860, '#065f46', '#0284c7', 'waves'), title: 'Marea Tranquila' },
+                { id: 's2_2', src: makeArtSVG(800, 540, '#115e59', '#34d399', 'waves'), title: 'Horizonte Verde' },
+                { id: 's2_3', src: makeArtSVG(600, 680, '#0369a1', '#38bdf8', 'arch'), title: 'Bruma Costera' }
+            ];
+
+            const f3Imgs = [
+                { id: 's3_1', src: makeArtSVG(600, 780, '#9a3412', '#f59e0b', 'geo'), title: 'Terracota Cálida' },
+                { id: 's3_2', src: makeArtSVG(750, 520, '#be123c', '#fb7185', 'waves'), title: 'Atardecer Carmesí' },
+                { id: 's3_3', src: makeArtSVG(600, 720, '#78350f', '#d97706', 'arch'), title: 'Reflejo Dorado' }
+            ];
+
+            folders = [
+                { id: 'sample_1', name: 'Arquitectura & Forma', coverSrc: f1Imgs[0].src, images: f1Imgs, isSample: true },
+                { id: 'sample_2', name: 'Paisajes Costeros', coverSrc: f2Imgs[0].src, images: f2Imgs, isSample: true },
+                { id: 'sample_3', name: 'Luz y Color', coverSrc: f3Imgs[0].src, images: f3Imgs, isSample: true }
+            ];
+        }
+
+        function generateEmptyFolderCoverSVG(title) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
+                <rect width="100%" height="100%" fill="#1e1b4b"/>
+                <circle cx="300" cy="210" r="56" fill="rgba(99,102,241,0.2)"/>
+                <text x="300" y="218" text-anchor="middle" fill="#a5b4fc" font-family="sans-serif" font-size="22" font-weight="600">${escapeHTML(title.slice(0, 18))}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+    </script>
+
+</body></html>
