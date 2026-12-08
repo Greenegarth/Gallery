@@ -5,12 +5,12 @@
   "columnCount": 3,
   "gapSize": 20,
   "borderRadius": 16,
-  "updatedAt": 1796692587887,
+  "updatedAt": 1796692707307,
   "folders": [
     {
       "id": "sample_1",
       "name": "Arquitectura & Forma",
-      "coverSrc": "imagenes/arquitectura-forma/portada.svg",
+      "coverSrc": "imagenes/arquitectura-forma/portada.jpg",
       "images": [
         {
           "id": "s1_1",
