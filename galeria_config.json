@@ -5,13 +5,19 @@
   "columnCount": 3,
   "gapSize": 20,
   "borderRadius": 16,
-  "updatedAt": 1796693424018,
+  "updatedAt": 1796693479859,
   "folders": [
     {
       "id": "folder_1796693408399",
       "name": "2p",
       "coverSrc": "imagenes/2p/portada.png",
-      "images": []
+      "images": [
+        {
+          "id": "img_1796693465182_0",
+          "src": "imagenes/2p/foto_1.png",
+          "title": "42554"
+        }
+      ]
     },
     {
       "id": "folder_1796693245599",
