@@ -5,8 +5,14 @@
   "columnCount": 3,
   "gapSize": 20,
   "borderRadius": 16,
-  "updatedAt": 1796693266138,
+  "updatedAt": 1796693424018,
   "folders": [
+    {
+      "id": "folder_1796693408399",
+      "name": "2p",
+      "coverSrc": "imagenes/2p/portada.png",
+      "images": []
+    },
     {
       "id": "folder_1796693245599",
       "name": "Álbum 4",
