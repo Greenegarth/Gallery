@@ -5,8 +5,20 @@
   "columnCount": 3,
   "gapSize": 20,
   "borderRadius": 16,
-  "updatedAt": 1796692806968,
+  "updatedAt": 1796692918307,
   "folders": [
+    {
+      "id": "folder_1796692905354",
+      "name": "Álbum 4",
+      "coverSrc": "imagenes/album-4/portada.png",
+      "images": [
+        {
+          "id": "img_1796692905354_0",
+          "src": "imagenes/album-4/foto_1.png",
+          "title": "imagen 2026 12 07 222145297"
+        }
+      ]
+    },
     {
       "id": "sample_1",
       "name": "Arquitectura & Forma",
