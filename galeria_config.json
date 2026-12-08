@@ -5,17 +5,76 @@
   "columnCount": 3,
   "gapSize": 20,
   "borderRadius": 16,
-  "updatedAt": 1796689542509,
+  "updatedAt": 1796691874896,
   "folders": [
     {
-      "id": "folder_1796687532995",
-      "name": "Pizza",
-      "coverSrc": "imagenes/pizza/portada.png",
+      "id": "sample_1",
+      "name": "Arquitectura & Forma",
+      "coverSrc": "imagenes/arquitectura-forma/portada.svg",
       "images": [
         {
-          "id": "img_1796687533000_0",
-          "src": "imagenes/pizza/foto_1.png",
-          "title": "imagen 2026 12 07 205205877"
+          "id": "s1_1",
+          "src": "imagenes/arquitectura-forma/foto_1.svg",
+          "title": "Pabellón del Alba"
+        },
+        {
+          "id": "s1_2",
+          "src": "imagenes/arquitectura-forma/foto_2.svg",
+          "title": "Luz Zenital"
+        },
+        {
+          "id": "s1_3",
+          "src": "imagenes/arquitectura-forma/foto_3.svg",
+          "title": "Arco Monolítico"
+        },
+        {
+          "id": "s1_4",
+          "src": "imagenes/arquitectura-forma/foto_4.svg",
+          "title": "Geometría Silenciosa"
+        }
+      ]
+    },
+    {
+      "id": "sample_2",
+      "name": "Paisajes Costeros",
+      "coverSrc": "imagenes/paisajes-costeros/portada.svg",
+      "images": [
+        {
+          "id": "s2_1",
+          "src": "imagenes/paisajes-costeros/foto_1.svg",
+          "title": "Marea Tranquila"
+        },
+        {
+          "id": "s2_2",
+          "src": "imagenes/paisajes-costeros/foto_2.svg",
+          "title": "Horizonte Verde"
+        },
+        {
+          "id": "s2_3",
+          "src": "imagenes/paisajes-costeros/foto_3.svg",
+          "title": "Bruma Costera"
+        }
+      ]
+    },
+    {
+      "id": "sample_3",
+      "name": "Luz y Color",
+      "coverSrc": "imagenes/luz-y-color/portada.svg",
+      "images": [
+        {
+          "id": "s3_1",
+          "src": "imagenes/luz-y-color/foto_1.svg",
+          "title": "Terracota Cálida"
+        },
+        {
+          "id": "s3_2",
+          "src": "imagenes/luz-y-color/foto_2.svg",
+          "title": "Atardecer Carmesí"
+        },
+        {
+          "id": "s3_3",
+          "src": "imagenes/luz-y-color/foto_3.svg",
+          "title": "Reflejo Dorado"
         }
       ]
     }
