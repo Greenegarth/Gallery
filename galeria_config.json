@@ -5,8 +5,20 @@
   "columnCount": 3,
   "gapSize": 20,
   "borderRadius": 16,
-  "updatedAt": 1796693479859,
+  "updatedAt": 1796693674199,
   "folders": [
+    {
+      "id": "folder_1796693654557",
+      "name": "si",
+      "coverSrc": "imagenes/si/portada.jpg",
+      "images": [
+        {
+          "id": "img_1796693662124_0",
+          "src": "imagenes/si/foto_1.png",
+          "title": "42554"
+        }
+      ]
+    },
     {
       "id": "folder_1796693408399",
       "name": "2p",
